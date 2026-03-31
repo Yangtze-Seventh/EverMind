@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+title: "MSA: Memory Sparse Attention for Efficient End-to-End Memory Model Scaling to 100M Tokens"
+message: "If you use this work, please cite the paper."
+type: software
+authors:
+  - given-names: Yu
+    family-names: Chen
+  - given-names: Runkai
+    family-names: Chen
+  - given-names: Sheng
+    family-names: Yi
+  - given-names: Xinda
+    family-names: Zhao
+  - given-names: Xiaohong
+    family-names: Li
+  - given-names: Jianjin
+    family-names: Zhang
+repository-code: "https://github.com/YangtzeSeventh/Evermind"
+license: MIT
+preferred-citation:
+  type: conference-paper
+  title: "MSA: Memory Sparse Attention for Efficient End-to-End Memory Model Scaling to 100M Tokens"
+  authors:
+    - given-names: Yu
+      family-names: Chen
+    - given-names: Runkai
+      family-names: Chen
+    - given-names: Sheng
+      family-names: Yi
+    - given-names: Xinda
+      family-names: Zhao
+    - given-names: Xiaohong
+      family-names: Li
+    - given-names: Jianjin
+      family-names: Zhang
+  conference:
+    name: "Advances in Neural Information Processing Systems (NeurIPS)"
+  year: 2026

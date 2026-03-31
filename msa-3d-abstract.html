@@ -1,0 +1,3523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MSA Paper — 3D Depth</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{overflow:hidden;background:#030310;cursor:none;font-family:Georgia,'Times New Roman',serif}
+#scene{width:100vw;height:100vh;position:relative;z-index:2;overflow:hidden}
+#world{width:100%;height:100%;position:relative;perspective:800px}
+.word{position:absolute;white-space:pre;pointer-events:none;user-select:text}
+.word.title-word{color:#fff;font-weight:bold;text-shadow:0 0 20px rgba(255,255,255,.15)}
+.word.sub-word{color:#888877}
+.word.body-word{color:#d4cbb8}
+.word.kw-word{font-weight:bold;transform-style:preserve-3d;transition:transform 0.15s ease-out,filter 0.15s ease-out}
+#nebula{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0}
+#logo-cursor{position:fixed;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);width:140px;height:84px}
+.particle{position:absolute;border-radius:50%;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="nebula"></canvas>
+<canvas id="logo-cursor" width="280" height="168"></canvas>
+<div id="scene"><div id="world"></div></div>
+<script>
+// === PRETEXT LIBRARY (inlined) ===
+"use strict";
+var Pretext = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // src/layout.ts
+  var layout_exports = {};
+  __export(layout_exports, {
+    clearCache: () => clearCache,
+    layout: () => layout,
+    layoutNextLine: () => layoutNextLine,
+    layoutWithLines: () => layoutWithLines,
+    prepare: () => prepare,
+    prepareWithSegments: () => prepareWithSegments,
+    profilePrepare: () => profilePrepare,
+    setLocale: () => setLocale,
+    walkLineRanges: () => walkLineRanges
+  });
+
+  // src/bidi.ts
+  var baseTypes = [
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "S",
+    "B",
+    "S",
+    "WS",
+    "B",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "B",
+    "B",
+    "B",
+    "S",
+    "WS",
+    "ON",
+    "ON",
+    "ET",
+    "ET",
+    "ET",
+    "ON",
+    "ON",
+    "ON",
+    "ON",
+    "ON",
+    "ON",
+    "CS",
+    "ON",
+    "CS",
+    "ON",
+    "EN",
+    "EN",
+    "EN",
+    "EN",
+    "EN",
+    "EN",
+    "EN",
+    "EN",
+    "EN",
+    "EN",
+    "ON",
+    "ON",
+    "ON",
+    "ON",
+    "ON",
+    "ON",
+    "ON",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "ON",
+    "ON",
+    "ON",
+    "ON",
+    "ON",
+    "ON",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "ON",
+    "ON",
+    "ON",
+    "ON",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "B",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "BN",
+    "CS",
+    "ON",
+    "ET",
+    "ET",
+    "ET",
+    "ET",
+    "ON",
+    "ON",
+    "ON",
+    "ON",
+    "L",
+    "ON",
+    "ON",
+    "ON",
+    "ON",
+    "ON",
+    "ET",
+    "ET",
+    "EN",
+    "EN",
+    "ON",
+    "L",
+    "ON",
+    "ON",
+    "ON",
+    "EN",
+    "L",
+    "ON",
+    "ON",
+    "ON",
+    "ON",
+    "ON",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "ON",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "ON",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L",
+    "L"
+  ];
+  var arabicTypes = [
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "CS",
+    "AL",
+    "ON",
+    "ON",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AN",
+    "AN",
+    "AN",
+    "AN",
+    "AN",
+    "AN",
+    "AN",
+    "AN",
+    "AN",
+    "AN",
+    "ET",
+    "AN",
+    "AN",
+    "AL",
+    "AL",
+    "AL",
+    "NSM",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "ON",
+    "NSM",
+    "NSM",
+    "NSM",
+    "NSM",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL",
+    "AL"
+  ];
+  function classifyChar(charCode) {
+    if (charCode <= 255) return baseTypes[charCode];
+    if (1424 <= charCode && charCode <= 1524) return "R";
+    if (1536 <= charCode && charCode <= 1791) return arabicTypes[charCode & 255];
+    if (1792 <= charCode && charCode <= 2220) return "AL";
+    return "L";
+  }
+  function computeBidiLevels(str) {
+    const len = str.length;
+    if (len === 0) return null;
+    const types = new Array(len);
+    let numBidi = 0;
+    for (let i = 0; i < len; i++) {
+      const t = classifyChar(str.charCodeAt(i));
+      if (t === "R" || t === "AL" || t === "AN") numBidi++;
+      types[i] = t;
+    }
+    if (numBidi === 0) return null;
+    const startLevel = len / numBidi < 0.3 ? 0 : 1;
+    const levels = new Int8Array(len);
+    for (let i = 0; i < len; i++) levels[i] = startLevel;
+    const e = startLevel & 1 ? "R" : "L";
+    const sor = e;
+    let lastType = sor;
+    for (let i = 0; i < len; i++) {
+      if (types[i] === "NSM") types[i] = lastType;
+      else lastType = types[i];
+    }
+    lastType = sor;
+    for (let i = 0; i < len; i++) {
+      const t = types[i];
+      if (t === "EN") types[i] = lastType === "AL" ? "AN" : "EN";
+      else if (t === "R" || t === "L" || t === "AL") lastType = t;
+    }
+    for (let i = 0; i < len; i++) {
+      if (types[i] === "AL") types[i] = "R";
+    }
+    for (let i = 1; i < len - 1; i++) {
+      if (types[i] === "ES" && types[i - 1] === "EN" && types[i + 1] === "EN") {
+        types[i] = "EN";
+      }
+      if (types[i] === "CS" && (types[i - 1] === "EN" || types[i - 1] === "AN") && types[i + 1] === types[i - 1]) {
+        types[i] = types[i - 1];
+      }
+    }
+    for (let i = 0; i < len; i++) {
+      if (types[i] !== "EN") continue;
+      let j;
+      for (j = i - 1; j >= 0 && types[j] === "ET"; j--) types[j] = "EN";
+      for (j = i + 1; j < len && types[j] === "ET"; j++) types[j] = "EN";
+    }
+    for (let i = 0; i < len; i++) {
+      const t = types[i];
+      if (t === "WS" || t === "ES" || t === "ET" || t === "CS") types[i] = "ON";
+    }
+    lastType = sor;
+    for (let i = 0; i < len; i++) {
+      const t = types[i];
+      if (t === "EN") types[i] = lastType === "L" ? "L" : "EN";
+      else if (t === "R" || t === "L") lastType = t;
+    }
+    for (let i = 0; i < len; i++) {
+      if (types[i] !== "ON") continue;
+      let end = i + 1;
+      while (end < len && types[end] === "ON") end++;
+      const before = i > 0 ? types[i - 1] : sor;
+      const after = end < len ? types[end] : sor;
+      const bDir = before !== "L" ? "R" : "L";
+      const aDir = after !== "L" ? "R" : "L";
+      if (bDir === aDir) {
+        for (let j = i; j < end; j++) types[j] = bDir;
+      }
+      i = end - 1;
+    }
+    for (let i = 0; i < len; i++) {
+      if (types[i] === "ON") types[i] = e;
+    }
+    for (let i = 0; i < len; i++) {
+      const t = types[i];
+      if ((levels[i] & 1) === 0) {
+        if (t === "R") levels[i]++;
+        else if (t === "AN" || t === "EN") levels[i] += 2;
+      } else if (t === "L" || t === "AN" || t === "EN") {
+        levels[i]++;
+      }
+    }
+    return levels;
+  }
+  function computeSegmentLevels(normalized, segStarts) {
+    const bidiLevels = computeBidiLevels(normalized);
+    if (bidiLevels === null) return null;
+    const segLevels = new Int8Array(segStarts.length);
+    for (let i = 0; i < segStarts.length; i++) {
+      segLevels[i] = bidiLevels[segStarts[i]];
+    }
+    return segLevels;
+  }
+
+  // src/analysis.ts
+  var collapsibleWhitespaceRunRe = /[ \t\n\r\f]+/g;
+  var needsWhitespaceNormalizationRe = /[\t\n\r\f]| {2,}|^ | $/;
+  function getWhiteSpaceProfile(whiteSpace) {
+    const mode = whiteSpace ?? "normal";
+    return mode === "pre-wrap" ? { mode, preserveOrdinarySpaces: true, preserveHardBreaks: true } : { mode, preserveOrdinarySpaces: false, preserveHardBreaks: false };
+  }
+  function normalizeWhitespaceNormal(text) {
+    if (!needsWhitespaceNormalizationRe.test(text)) return text;
+    let normalized = text.replace(collapsibleWhitespaceRunRe, " ");
+    if (normalized.charCodeAt(0) === 32) {
+      normalized = normalized.slice(1);
+    }
+    if (normalized.length > 0 && normalized.charCodeAt(normalized.length - 1) === 32) {
+      normalized = normalized.slice(0, -1);
+    }
+    return normalized;
+  }
+  function normalizeWhitespacePreWrap(text) {
+    if (!/[\r\f]/.test(text)) return text.replace(/\r\n/g, "\n");
+    return text.replace(/\r\n/g, "\n").replace(/[\r\f]/g, "\n");
+  }
+  var sharedWordSegmenter = null;
+  var segmenterLocale;
+  function getSharedWordSegmenter() {
+    if (sharedWordSegmenter === null) {
+      sharedWordSegmenter = new Intl.Segmenter(segmenterLocale, { granularity: "word" });
+    }
+    return sharedWordSegmenter;
+  }
+  function clearAnalysisCaches() {
+    sharedWordSegmenter = null;
+  }
+  function setAnalysisLocale(locale) {
+    const nextLocale = locale && locale.length > 0 ? locale : void 0;
+    if (segmenterLocale === nextLocale) return;
+    segmenterLocale = nextLocale;
+    sharedWordSegmenter = null;
+  }
+  var arabicScriptRe = /\p{Script=Arabic}/u;
+  var combiningMarkRe = /\p{M}/u;
+  var decimalDigitRe = /\p{Nd}/u;
+  function containsArabicScript(text) {
+    return arabicScriptRe.test(text);
+  }
+  function isCJK(s) {
+    for (const ch of s) {
+      const c = ch.codePointAt(0);
+      if (c >= 19968 && c <= 40959 || c >= 13312 && c <= 19903 || c >= 131072 && c <= 173791 || c >= 173824 && c <= 177983 || c >= 177984 && c <= 178207 || c >= 178208 && c <= 183983 || c >= 183984 && c <= 191471 || c >= 196608 && c <= 201551 || c >= 63744 && c <= 64255 || c >= 194560 && c <= 195103 || c >= 12288 && c <= 12351 || c >= 12352 && c <= 12447 || c >= 12448 && c <= 12543 || c >= 44032 && c <= 55215 || c >= 65280 && c <= 65519) {
+        return true;
+      }
+    }
+    return false;
+  }
+  var kinsokuStart = /* @__PURE__ */ new Set([
+    "\uFF0C",
+    "\uFF0E",
+    "\uFF01",
+    "\uFF1A",
+    "\uFF1B",
+    "\uFF1F",
+    "\u3001",
+    "\u3002",
+    "\u30FB",
+    "\uFF09",
+    "\u3015",
+    "\u3009",
+    "\u300B",
+    "\u300D",
+    "\u300F",
+    "\u3011",
+    "\u3017",
+    "\u3019",
+    "\u301B",
+    "\u30FC",
+    "\u3005",
+    "\u303B",
+    "\u309D",
+    "\u309E",
+    "\u30FD",
+    "\u30FE"
+  ]);
+  var kinsokuEnd = /* @__PURE__ */ new Set([
+    '"',
+    "(",
+    "[",
+    "{",
+    "\u201C",
+    "\u2018",
+    "\xAB",
+    "\u2039",
+    "\uFF08",
+    "\u3014",
+    "\u3008",
+    "\u300A",
+    "\u300C",
+    "\u300E",
+    "\u3010",
+    "\u3016",
+    "\u3018",
+    "\u301A"
+  ]);
+  var forwardStickyGlue = /* @__PURE__ */ new Set([
+    "'",
+    "\u2019"
+  ]);
+  var leftStickyPunctuation = /* @__PURE__ */ new Set([
+    ".",
+    ",",
+    "!",
+    "?",
+    ":",
+    ";",
+    "\u060C",
+    "\u061B",
+    "\u061F",
+    "\u0964",
+    "\u0965",
+    "\u104A",
+    "\u104B",
+    "\u104C",
+    "\u104D",
+    "\u104F",
+    ")",
+    "]",
+    "}",
+    "%",
+    '"',
+    "\u201D",
+    "\u2019",
+    "\xBB",
+    "\u203A",
+    "\u2026"
+  ]);
+  var arabicNoSpaceTrailingPunctuation = /* @__PURE__ */ new Set([
+    ":",
+    ".",
+    "\u060C",
+    "\u061B"
+  ]);
+  var myanmarMedialGlue = /* @__PURE__ */ new Set([
+    "\u104F"
+  ]);
+  var closingQuoteChars = /* @__PURE__ */ new Set([
+    "\u201D",
+    "\u2019",
+    "\xBB",
+    "\u203A",
+    "\u300D",
+    "\u300F",
+    "\u3011",
+    "\u300B",
+    "\u3009",
+    "\u3015",
+    "\uFF09"
+  ]);
+  function isLeftStickyPunctuationSegment(segment) {
+    if (isEscapedQuoteClusterSegment(segment)) return true;
+    let sawPunctuation = false;
+    for (const ch of segment) {
+      if (leftStickyPunctuation.has(ch)) {
+        sawPunctuation = true;
+        continue;
+      }
+      if (sawPunctuation && combiningMarkRe.test(ch)) continue;
+      return false;
+    }
+    return sawPunctuation;
+  }
+  function isCJKLineStartProhibitedSegment(segment) {
+    for (const ch of segment) {
+      if (!kinsokuStart.has(ch) && !leftStickyPunctuation.has(ch)) return false;
+    }
+    return segment.length > 0;
+  }
+  function isForwardStickyClusterSegment(segment) {
+    if (isEscapedQuoteClusterSegment(segment)) return true;
+    for (const ch of segment) {
+      if (!kinsokuEnd.has(ch) && !forwardStickyGlue.has(ch) && !combiningMarkRe.test(ch)) return false;
+    }
+    return segment.length > 0;
+  }
+  function isEscapedQuoteClusterSegment(segment) {
+    let sawQuote = false;
+    for (const ch of segment) {
+      if (ch === "\\" || combiningMarkRe.test(ch)) continue;
+      if (kinsokuEnd.has(ch) || leftStickyPunctuation.has(ch) || forwardStickyGlue.has(ch)) {
+        sawQuote = true;
+        continue;
+      }
+      return false;
+    }
+    return sawQuote;
+  }
+  function splitTrailingForwardStickyCluster(text) {
+    const chars = Array.from(text);
+    let splitIndex = chars.length;
+    while (splitIndex > 0) {
+      const ch = chars[splitIndex - 1];
+      if (combiningMarkRe.test(ch)) {
+        splitIndex--;
+        continue;
+      }
+      if (kinsokuEnd.has(ch) || forwardStickyGlue.has(ch)) {
+        splitIndex--;
+        continue;
+      }
+      break;
+    }
+    if (splitIndex <= 0 || splitIndex === chars.length) return null;
+    return {
+      head: chars.slice(0, splitIndex).join(""),
+      tail: chars.slice(splitIndex).join("")
+    };
+  }
+  function isRepeatedSingleCharRun(segment, ch) {
+    if (segment.length === 0) return false;
+    for (const part of segment) {
+      if (part !== ch) return false;
+    }
+    return true;
+  }
+  function endsWithArabicNoSpacePunctuation(segment) {
+    if (!containsArabicScript(segment) || segment.length === 0) return false;
+    return arabicNoSpaceTrailingPunctuation.has(segment[segment.length - 1]);
+  }
+  function endsWithMyanmarMedialGlue(segment) {
+    if (segment.length === 0) return false;
+    return myanmarMedialGlue.has(segment[segment.length - 1]);
+  }
+  function splitLeadingSpaceAndMarks(segment) {
+    if (segment.length < 2 || segment[0] !== " ") return null;
+    const marks = segment.slice(1);
+    if (/^\p{M}+$/u.test(marks)) {
+      return { space: " ", marks };
+    }
+    return null;
+  }
+  function endsWithClosingQuote(text) {
+    for (let i = text.length - 1; i >= 0; i--) {
+      const ch = text[i];
+      if (closingQuoteChars.has(ch)) return true;
+      if (!leftStickyPunctuation.has(ch)) return false;
+    }
+    return false;
+  }
+  function classifySegmentBreakChar(ch, whiteSpaceProfile) {
+    if (whiteSpaceProfile.preserveOrdinarySpaces || whiteSpaceProfile.preserveHardBreaks) {
+      if (ch === " ") return "preserved-space";
+      if (ch === "	") return "tab";
+      if (whiteSpaceProfile.preserveHardBreaks && ch === "\n") return "hard-break";
+    }
+    if (ch === " ") return "space";
+    if (ch === "\xA0" || ch === "\u202F" || ch === "\u2060" || ch === "\uFEFF") {
+      return "glue";
+    }
+    if (ch === "\u200B") return "zero-width-break";
+    if (ch === "\xAD") return "soft-hyphen";
+    return "text";
+  }
+  function splitSegmentByBreakKind(segment, isWordLike, start, whiteSpaceProfile) {
+    const pieces = [];
+    let currentKind = null;
+    let currentText = "";
+    let currentStart = start;
+    let currentWordLike = false;
+    let offset = 0;
+    for (const ch of segment) {
+      const kind = classifySegmentBreakChar(ch, whiteSpaceProfile);
+      const wordLike = kind === "text" && isWordLike;
+      if (currentKind !== null && kind === currentKind && wordLike === currentWordLike) {
+        currentText += ch;
+        offset += ch.length;
+        continue;
+      }
+      if (currentKind !== null) {
+        pieces.push({
+          text: currentText,
+          isWordLike: currentWordLike,
+          kind: currentKind,
+          start: currentStart
+        });
+      }
+      currentKind = kind;
+      currentText = ch;
+      currentStart = start + offset;
+      currentWordLike = wordLike;
+      offset += ch.length;
+    }
+    if (currentKind !== null) {
+      pieces.push({
+        text: currentText,
+        isWordLike: currentWordLike,
+        kind: currentKind,
+        start: currentStart
+      });
+    }
+    return pieces;
+  }
+  function isTextRunBoundary(kind) {
+    return kind === "space" || kind === "preserved-space" || kind === "zero-width-break" || kind === "hard-break";
+  }
+  var urlSchemeSegmentRe = /^[A-Za-z][A-Za-z0-9+.-]*:$/;
+  function isUrlLikeRunStart(segmentation, index) {
+    const text = segmentation.texts[index];
+    if (text.startsWith("www.")) return true;
+    return urlSchemeSegmentRe.test(text) && index + 1 < segmentation.len && segmentation.kinds[index + 1] === "text" && segmentation.texts[index + 1] === "//";
+  }
+  function isUrlQueryBoundarySegment(text) {
+    return text.includes("?") && (text.includes("://") || text.startsWith("www."));
+  }
+  function mergeUrlLikeRuns(segmentation) {
+    const texts = segmentation.texts.slice();
+    const isWordLike = segmentation.isWordLike.slice();
+    const kinds = segmentation.kinds.slice();
+    const starts = segmentation.starts.slice();
+    for (let i = 0; i < segmentation.len; i++) {
+      if (kinds[i] !== "text" || !isUrlLikeRunStart(segmentation, i)) continue;
+      let j = i + 1;
+      while (j < segmentation.len && !isTextRunBoundary(kinds[j])) {
+        texts[i] += texts[j];
+        isWordLike[i] = true;
+        const endsQueryPrefix = texts[j].includes("?");
+        kinds[j] = "text";
+        texts[j] = "";
+        j++;
+        if (endsQueryPrefix) break;
+      }
+    }
+    let compactLen = 0;
+    for (let read = 0; read < texts.length; read++) {
+      const text = texts[read];
+      if (text.length === 0) continue;
+      if (compactLen !== read) {
+        texts[compactLen] = text;
+        isWordLike[compactLen] = isWordLike[read];
+        kinds[compactLen] = kinds[read];
+        starts[compactLen] = starts[read];
+      }
+      compactLen++;
+    }
+    texts.length = compactLen;
+    isWordLike.length = compactLen;
+    kinds.length = compactLen;
+    starts.length = compactLen;
+    return {
+      len: compactLen,
+      texts,
+      isWordLike,
+      kinds,
+      starts
+    };
+  }
+  function mergeUrlQueryRuns(segmentation) {
+    const texts = [];
+    const isWordLike = [];
+    const kinds = [];
+    const starts = [];
+    for (let i = 0; i < segmentation.len; i++) {
+      const text = segmentation.texts[i];
+      texts.push(text);
+      isWordLike.push(segmentation.isWordLike[i]);
+      kinds.push(segmentation.kinds[i]);
+      starts.push(segmentation.starts[i]);
+      if (!isUrlQueryBoundarySegment(text)) continue;
+      const nextIndex = i + 1;
+      if (nextIndex >= segmentation.len || isTextRunBoundary(segmentation.kinds[nextIndex])) {
+        continue;
+      }
+      let queryText = "";
+      const queryStart = segmentation.starts[nextIndex];
+      let j = nextIndex;
+      while (j < segmentation.len && !isTextRunBoundary(segmentation.kinds[j])) {
+        queryText += segmentation.texts[j];
+        j++;
+      }
+      if (queryText.length > 0) {
+        texts.push(queryText);
+        isWordLike.push(true);
+        kinds.push("text");
+        starts.push(queryStart);
+        i = j - 1;
+      }
+    }
+    return {
+      len: texts.length,
+      texts,
+      isWordLike,
+      kinds,
+      starts
+    };
+  }
+  var numericJoinerChars = /* @__PURE__ */ new Set([
+    ":",
+    "-",
+    "/",
+    "\xD7",
+    ",",
+    ".",
+    "+",
+    "\u2013",
+    "\u2014"
+  ]);
+  var asciiPunctuationChainSegmentRe = /^[A-Za-z0-9_]+[,:;]*$/;
+  var asciiPunctuationChainTrailingJoinersRe = /[,:;]+$/;
+  function segmentContainsDecimalDigit(text) {
+    for (const ch of text) {
+      if (decimalDigitRe.test(ch)) return true;
+    }
+    return false;
+  }
+  function isNumericRunSegment(text) {
+    if (text.length === 0) return false;
+    for (const ch of text) {
+      if (decimalDigitRe.test(ch) || numericJoinerChars.has(ch)) continue;
+      return false;
+    }
+    return true;
+  }
+  function mergeNumericRuns(segmentation) {
+    const texts = [];
+    const isWordLike = [];
+    const kinds = [];
+    const starts = [];
+    for (let i = 0; i < segmentation.len; i++) {
+      const text = segmentation.texts[i];
+      const kind = segmentation.kinds[i];
+      if (kind === "text" && isNumericRunSegment(text) && segmentContainsDecimalDigit(text)) {
+        let mergedText = text;
+        let j = i + 1;
+        while (j < segmentation.len && segmentation.kinds[j] === "text" && isNumericRunSegment(segmentation.texts[j])) {
+          mergedText += segmentation.texts[j];
+          j++;
+        }
+        texts.push(mergedText);
+        isWordLike.push(true);
+        kinds.push("text");
+        starts.push(segmentation.starts[i]);
+        i = j - 1;
+        continue;
+      }
+      texts.push(text);
+      isWordLike.push(segmentation.isWordLike[i]);
+      kinds.push(kind);
+      starts.push(segmentation.starts[i]);
+    }
+    return {
+      len: texts.length,
+      texts,
+      isWordLike,
+      kinds,
+      starts
+    };
+  }
+  function mergeAsciiPunctuationChains(segmentation) {
+    const texts = [];
+    const isWordLike = [];
+    const kinds = [];
+    const starts = [];
+    for (let i = 0; i < segmentation.len; i++) {
+      const text = segmentation.texts[i];
+      const kind = segmentation.kinds[i];
+      const wordLike = segmentation.isWordLike[i];
+      if (kind === "text" && wordLike && asciiPunctuationChainSegmentRe.test(text)) {
+        let mergedText = text;
+        let j = i + 1;
+        while (asciiPunctuationChainTrailingJoinersRe.test(mergedText) && j < segmentation.len && segmentation.kinds[j] === "text" && segmentation.isWordLike[j] && asciiPunctuationChainSegmentRe.test(segmentation.texts[j])) {
+          mergedText += segmentation.texts[j];
+          j++;
+        }
+        texts.push(mergedText);
+        isWordLike.push(true);
+        kinds.push("text");
+        starts.push(segmentation.starts[i]);
+        i = j - 1;
+        continue;
+      }
+      texts.push(text);
+      isWordLike.push(wordLike);
+      kinds.push(kind);
+      starts.push(segmentation.starts[i]);
+    }
+    return {
+      len: texts.length,
+      texts,
+      isWordLike,
+      kinds,
+      starts
+    };
+  }
+  function splitHyphenatedNumericRuns(segmentation) {
+    const texts = [];
+    const isWordLike = [];
+    const kinds = [];
+    const starts = [];
+    for (let i = 0; i < segmentation.len; i++) {
+      const text = segmentation.texts[i];
+      if (segmentation.kinds[i] === "text" && text.includes("-")) {
+        const parts = text.split("-");
+        let shouldSplit = parts.length > 1;
+        for (let j = 0; j < parts.length; j++) {
+          const part = parts[j];
+          if (!shouldSplit) break;
+          if (part.length === 0 || !segmentContainsDecimalDigit(part) || !isNumericRunSegment(part)) {
+            shouldSplit = false;
+          }
+        }
+        if (shouldSplit) {
+          let offset = 0;
+          for (let j = 0; j < parts.length; j++) {
+            const part = parts[j];
+            const splitText = j < parts.length - 1 ? `${part}-` : part;
+            texts.push(splitText);
+            isWordLike.push(true);
+            kinds.push("text");
+            starts.push(segmentation.starts[i] + offset);
+            offset += splitText.length;
+          }
+          continue;
+        }
+      }
+      texts.push(text);
+      isWordLike.push(segmentation.isWordLike[i]);
+      kinds.push(segmentation.kinds[i]);
+      starts.push(segmentation.starts[i]);
+    }
+    return {
+      len: texts.length,
+      texts,
+      isWordLike,
+      kinds,
+      starts
+    };
+  }
+  function mergeGlueConnectedTextRuns(segmentation) {
+    const texts = [];
+    const isWordLike = [];
+    const kinds = [];
+    const starts = [];
+    let read = 0;
+    while (read < segmentation.len) {
+      let text = segmentation.texts[read];
+      let wordLike = segmentation.isWordLike[read];
+      let kind = segmentation.kinds[read];
+      let start = segmentation.starts[read];
+      if (kind === "glue") {
+        let glueText = text;
+        const glueStart = start;
+        read++;
+        while (read < segmentation.len && segmentation.kinds[read] === "glue") {
+          glueText += segmentation.texts[read];
+          read++;
+        }
+        if (read < segmentation.len && segmentation.kinds[read] === "text") {
+          text = glueText + segmentation.texts[read];
+          wordLike = segmentation.isWordLike[read];
+          kind = "text";
+          start = glueStart;
+          read++;
+        } else {
+          texts.push(glueText);
+          isWordLike.push(false);
+          kinds.push("glue");
+          starts.push(glueStart);
+          continue;
+        }
+      } else {
+        read++;
+      }
+      if (kind === "text") {
+        while (read < segmentation.len && segmentation.kinds[read] === "glue") {
+          let glueText = "";
+          while (read < segmentation.len && segmentation.kinds[read] === "glue") {
+            glueText += segmentation.texts[read];
+            read++;
+          }
+          if (read < segmentation.len && segmentation.kinds[read] === "text") {
+            text += glueText + segmentation.texts[read];
+            wordLike = wordLike || segmentation.isWordLike[read];
+            read++;
+            continue;
+          }
+          text += glueText;
+        }
+      }
+      texts.push(text);
+      isWordLike.push(wordLike);
+      kinds.push(kind);
+      starts.push(start);
+    }
+    return {
+      len: texts.length,
+      texts,
+      isWordLike,
+      kinds,
+      starts
+    };
+  }
+  function carryTrailingForwardStickyAcrossCJKBoundary(segmentation) {
+    const texts = segmentation.texts.slice();
+    const isWordLike = segmentation.isWordLike.slice();
+    const kinds = segmentation.kinds.slice();
+    const starts = segmentation.starts.slice();
+    for (let i = 0; i < texts.length - 1; i++) {
+      if (kinds[i] !== "text" || kinds[i + 1] !== "text") continue;
+      if (!isCJK(texts[i]) || !isCJK(texts[i + 1])) continue;
+      const split = splitTrailingForwardStickyCluster(texts[i]);
+      if (split === null) continue;
+      texts[i] = split.head;
+      texts[i + 1] = split.tail + texts[i + 1];
+      starts[i + 1] = starts[i] + split.head.length;
+    }
+    return {
+      len: texts.length,
+      texts,
+      isWordLike,
+      kinds,
+      starts
+    };
+  }
+  function buildMergedSegmentation(normalized, profile, whiteSpaceProfile) {
+    const wordSegmenter = getSharedWordSegmenter();
+    let mergedLen = 0;
+    const mergedTexts = [];
+    const mergedWordLike = [];
+    const mergedKinds = [];
+    const mergedStarts = [];
+    for (const s of wordSegmenter.segment(normalized)) {
+      for (const piece of splitSegmentByBreakKind(s.segment, s.isWordLike ?? false, s.index, whiteSpaceProfile)) {
+        const isText = piece.kind === "text";
+        if (profile.carryCJKAfterClosingQuote && isText && mergedLen > 0 && mergedKinds[mergedLen - 1] === "text" && isCJK(piece.text) && isCJK(mergedTexts[mergedLen - 1]) && endsWithClosingQuote(mergedTexts[mergedLen - 1])) {
+          mergedTexts[mergedLen - 1] += piece.text;
+          mergedWordLike[mergedLen - 1] = mergedWordLike[mergedLen - 1] || piece.isWordLike;
+        } else if (isText && mergedLen > 0 && mergedKinds[mergedLen - 1] === "text" && isCJKLineStartProhibitedSegment(piece.text) && isCJK(mergedTexts[mergedLen - 1])) {
+          mergedTexts[mergedLen - 1] += piece.text;
+          mergedWordLike[mergedLen - 1] = mergedWordLike[mergedLen - 1] || piece.isWordLike;
+        } else if (isText && mergedLen > 0 && mergedKinds[mergedLen - 1] === "text" && endsWithMyanmarMedialGlue(mergedTexts[mergedLen - 1])) {
+          mergedTexts[mergedLen - 1] += piece.text;
+          mergedWordLike[mergedLen - 1] = mergedWordLike[mergedLen - 1] || piece.isWordLike;
+        } else if (isText && mergedLen > 0 && mergedKinds[mergedLen - 1] === "text" && piece.isWordLike && containsArabicScript(piece.text) && endsWithArabicNoSpacePunctuation(mergedTexts[mergedLen - 1])) {
+          mergedTexts[mergedLen - 1] += piece.text;
+          mergedWordLike[mergedLen - 1] = true;
+        } else if (isText && !piece.isWordLike && mergedLen > 0 && mergedKinds[mergedLen - 1] === "text" && piece.text.length === 1 && piece.text !== "-" && piece.text !== "\u2014" && isRepeatedSingleCharRun(mergedTexts[mergedLen - 1], piece.text)) {
+          mergedTexts[mergedLen - 1] += piece.text;
+        } else if (isText && !piece.isWordLike && mergedLen > 0 && mergedKinds[mergedLen - 1] === "text" && (isLeftStickyPunctuationSegment(piece.text) || piece.text === "-" && mergedWordLike[mergedLen - 1])) {
+          mergedTexts[mergedLen - 1] += piece.text;
+        } else {
+          mergedTexts[mergedLen] = piece.text;
+          mergedWordLike[mergedLen] = piece.isWordLike;
+          mergedKinds[mergedLen] = piece.kind;
+          mergedStarts[mergedLen] = piece.start;
+          mergedLen++;
+        }
+      }
+    }
+    for (let i = 1; i < mergedLen; i++) {
+      if (mergedKinds[i] === "text" && !mergedWordLike[i] && isEscapedQuoteClusterSegment(mergedTexts[i]) && mergedKinds[i - 1] === "text") {
+        mergedTexts[i - 1] += mergedTexts[i];
+        mergedWordLike[i - 1] = mergedWordLike[i - 1] || mergedWordLike[i];
+        mergedTexts[i] = "";
+      }
+    }
+    for (let i = mergedLen - 2; i >= 0; i--) {
+      if (mergedKinds[i] === "text" && !mergedWordLike[i] && isForwardStickyClusterSegment(mergedTexts[i])) {
+        let j = i + 1;
+        while (j < mergedLen && mergedTexts[j] === "") j++;
+        if (j < mergedLen && mergedKinds[j] === "text") {
+          mergedTexts[j] = mergedTexts[i] + mergedTexts[j];
+          mergedStarts[j] = mergedStarts[i];
+          mergedTexts[i] = "";
+        }
+      }
+    }
+    let compactLen = 0;
+    for (let read = 0; read < mergedLen; read++) {
+      const text = mergedTexts[read];
+      if (text.length === 0) continue;
+      if (compactLen !== read) {
+        mergedTexts[compactLen] = text;
+        mergedWordLike[compactLen] = mergedWordLike[read];
+        mergedKinds[compactLen] = mergedKinds[read];
+        mergedStarts[compactLen] = mergedStarts[read];
+      }
+      compactLen++;
+    }
+    mergedTexts.length = compactLen;
+    mergedWordLike.length = compactLen;
+    mergedKinds.length = compactLen;
+    mergedStarts.length = compactLen;
+    const compacted = mergeGlueConnectedTextRuns({
+      len: compactLen,
+      texts: mergedTexts,
+      isWordLike: mergedWordLike,
+      kinds: mergedKinds,
+      starts: mergedStarts
+    });
+    const withMergedUrls = carryTrailingForwardStickyAcrossCJKBoundary(
+      mergeAsciiPunctuationChains(
+        splitHyphenatedNumericRuns(mergeNumericRuns(mergeUrlQueryRuns(mergeUrlLikeRuns(compacted))))
+      )
+    );
+    for (let i = 0; i < withMergedUrls.len - 1; i++) {
+      const split = splitLeadingSpaceAndMarks(withMergedUrls.texts[i]);
+      if (split === null) continue;
+      if (withMergedUrls.kinds[i] !== "space" && withMergedUrls.kinds[i] !== "preserved-space" || withMergedUrls.kinds[i + 1] !== "text" || !containsArabicScript(withMergedUrls.texts[i + 1])) {
+        continue;
+      }
+      withMergedUrls.texts[i] = split.space;
+      withMergedUrls.isWordLike[i] = false;
+      withMergedUrls.kinds[i] = withMergedUrls.kinds[i] === "preserved-space" ? "preserved-space" : "space";
+      withMergedUrls.texts[i + 1] = split.marks + withMergedUrls.texts[i + 1];
+      withMergedUrls.starts[i + 1] = withMergedUrls.starts[i] + split.space.length;
+    }
+    return withMergedUrls;
+  }
+  function compileAnalysisChunks(segmentation, whiteSpaceProfile) {
+    if (segmentation.len === 0) return [];
+    if (!whiteSpaceProfile.preserveHardBreaks) {
+      return [{
+        startSegmentIndex: 0,
+        endSegmentIndex: segmentation.len,
+        consumedEndSegmentIndex: segmentation.len
+      }];
+    }
+    const chunks = [];
+    let startSegmentIndex = 0;
+    for (let i = 0; i < segmentation.len; i++) {
+      if (segmentation.kinds[i] !== "hard-break") continue;
+      chunks.push({
+        startSegmentIndex,
+        endSegmentIndex: i,
+        consumedEndSegmentIndex: i + 1
+      });
+      startSegmentIndex = i + 1;
+    }
+    if (startSegmentIndex < segmentation.len) {
+      chunks.push({
+        startSegmentIndex,
+        endSegmentIndex: segmentation.len,
+        consumedEndSegmentIndex: segmentation.len
+      });
+    }
+    return chunks;
+  }
+  function analyzeText(text, profile, whiteSpace = "normal") {
+    const whiteSpaceProfile = getWhiteSpaceProfile(whiteSpace);
+    const normalized = whiteSpaceProfile.mode === "pre-wrap" ? normalizeWhitespacePreWrap(text) : normalizeWhitespaceNormal(text);
+    if (normalized.length === 0) {
+      return {
+        normalized,
+        chunks: [],
+        len: 0,
+        texts: [],
+        isWordLike: [],
+        kinds: [],
+        starts: []
+      };
+    }
+    const segmentation = buildMergedSegmentation(normalized, profile, whiteSpaceProfile);
+    return {
+      normalized,
+      chunks: compileAnalysisChunks(segmentation, whiteSpaceProfile),
+      ...segmentation
+    };
+  }
+
+  // src/measurement.ts
+  var measureContext = null;
+  var segmentMetricCaches = /* @__PURE__ */ new Map();
+  var cachedEngineProfile = null;
+  var emojiPresentationRe = /\p{Emoji_Presentation}/u;
+  var maybeEmojiRe = /[\p{Emoji_Presentation}\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\u20E3]/u;
+  var sharedGraphemeSegmenter = null;
+  var emojiCorrectionCache = /* @__PURE__ */ new Map();
+  function getMeasureContext() {
+    if (measureContext !== null) return measureContext;
+    if (typeof OffscreenCanvas !== "undefined") {
+      measureContext = new OffscreenCanvas(1, 1).getContext("2d");
+      return measureContext;
+    }
+    if (typeof document !== "undefined") {
+      measureContext = document.createElement("canvas").getContext("2d");
+      return measureContext;
+    }
+    throw new Error("Text measurement requires OffscreenCanvas or a DOM canvas context.");
+  }
+  function getSegmentMetricCache(font) {
+    let cache = segmentMetricCaches.get(font);
+    if (!cache) {
+      cache = /* @__PURE__ */ new Map();
+      segmentMetricCaches.set(font, cache);
+    }
+    return cache;
+  }
+  function getSegmentMetrics(seg, cache) {
+    let metrics = cache.get(seg);
+    if (metrics === void 0) {
+      const ctx = getMeasureContext();
+      metrics = {
+        width: ctx.measureText(seg).width,
+        containsCJK: isCJK(seg)
+      };
+      cache.set(seg, metrics);
+    }
+    return metrics;
+  }
+  function getEngineProfile() {
+    if (cachedEngineProfile !== null) return cachedEngineProfile;
+    if (typeof navigator === "undefined") {
+      cachedEngineProfile = {
+        lineFitEpsilon: 5e-3,
+        carryCJKAfterClosingQuote: false,
+        preferPrefixWidthsForBreakableRuns: false,
+        preferEarlySoftHyphenBreak: false
+      };
+      return cachedEngineProfile;
+    }
+    const ua = navigator.userAgent;
+    const vendor = navigator.vendor;
+    const isSafari = vendor === "Apple Computer, Inc." && ua.includes("Safari/") && !ua.includes("Chrome/") && !ua.includes("Chromium/") && !ua.includes("CriOS/") && !ua.includes("FxiOS/") && !ua.includes("EdgiOS/");
+    const isChromium = ua.includes("Chrome/") || ua.includes("Chromium/") || ua.includes("CriOS/") || ua.includes("Edg/");
+    cachedEngineProfile = {
+      lineFitEpsilon: isSafari ? 1 / 64 : 5e-3,
+      carryCJKAfterClosingQuote: isChromium,
+      preferPrefixWidthsForBreakableRuns: isSafari,
+      preferEarlySoftHyphenBreak: isSafari
+    };
+    return cachedEngineProfile;
+  }
+  function parseFontSize(font) {
+    const m = font.match(/(\d+(?:\.\d+)?)\s*px/);
+    return m ? parseFloat(m[1]) : 16;
+  }
+  function getSharedGraphemeSegmenter() {
+    if (sharedGraphemeSegmenter === null) {
+      sharedGraphemeSegmenter = new Intl.Segmenter(void 0, { granularity: "grapheme" });
+    }
+    return sharedGraphemeSegmenter;
+  }
+  function isEmojiGrapheme(g) {
+    return emojiPresentationRe.test(g) || g.includes("\uFE0F");
+  }
+  function textMayContainEmoji(text) {
+    return maybeEmojiRe.test(text);
+  }
+  function getEmojiCorrection(font, fontSize) {
+    let correction = emojiCorrectionCache.get(font);
+    if (correction !== void 0) return correction;
+    const ctx = getMeasureContext();
+    ctx.font = font;
+    const canvasW = ctx.measureText("\u{1F600}").width;
+    correction = 0;
+    if (canvasW > fontSize + 0.5 && typeof document !== "undefined" && document.body !== null) {
+      const span = document.createElement("span");
+      span.style.font = font;
+      span.style.display = "inline-block";
+      span.style.visibility = "hidden";
+      span.style.position = "absolute";
+      span.textContent = "\u{1F600}";
+      document.body.appendChild(span);
+      const domW = span.getBoundingClientRect().width;
+      document.body.removeChild(span);
+      if (canvasW - domW > 0.5) {
+        correction = canvasW - domW;
+      }
+    }
+    emojiCorrectionCache.set(font, correction);
+    return correction;
+  }
+  function countEmojiGraphemes(text) {
+    let count = 0;
+    const graphemeSegmenter = getSharedGraphemeSegmenter();
+    for (const g of graphemeSegmenter.segment(text)) {
+      if (isEmojiGrapheme(g.segment)) count++;
+    }
+    return count;
+  }
+  function getEmojiCount(seg, metrics) {
+    if (metrics.emojiCount === void 0) {
+      metrics.emojiCount = countEmojiGraphemes(seg);
+    }
+    return metrics.emojiCount;
+  }
+  function getCorrectedSegmentWidth(seg, metrics, emojiCorrection) {
+    if (emojiCorrection === 0) return metrics.width;
+    return metrics.width - getEmojiCount(seg, metrics) * emojiCorrection;
+  }
+  function getSegmentGraphemeWidths(seg, metrics, cache, emojiCorrection) {
+    if (metrics.graphemeWidths !== void 0) return metrics.graphemeWidths;
+    const widths = [];
+    const graphemeSegmenter = getSharedGraphemeSegmenter();
+    for (const gs of graphemeSegmenter.segment(seg)) {
+      const graphemeMetrics = getSegmentMetrics(gs.segment, cache);
+      widths.push(getCorrectedSegmentWidth(gs.segment, graphemeMetrics, emojiCorrection));
+    }
+    metrics.graphemeWidths = widths.length > 1 ? widths : null;
+    return metrics.graphemeWidths;
+  }
+  function getSegmentGraphemePrefixWidths(seg, metrics, cache, emojiCorrection) {
+    if (metrics.graphemePrefixWidths !== void 0) return metrics.graphemePrefixWidths;
+    const prefixWidths = [];
+    const graphemeSegmenter = getSharedGraphemeSegmenter();
+    let prefix = "";
+    for (const gs of graphemeSegmenter.segment(seg)) {
+      prefix += gs.segment;
+      const prefixMetrics = getSegmentMetrics(prefix, cache);
+      prefixWidths.push(getCorrectedSegmentWidth(prefix, prefixMetrics, emojiCorrection));
+    }
+    metrics.graphemePrefixWidths = prefixWidths.length > 1 ? prefixWidths : null;
+    return metrics.graphemePrefixWidths;
+  }
+  function getFontMeasurementState(font, needsEmojiCorrection) {
+    const ctx = getMeasureContext();
+    ctx.font = font;
+    const cache = getSegmentMetricCache(font);
+    const fontSize = parseFontSize(font);
+    const emojiCorrection = needsEmojiCorrection ? getEmojiCorrection(font, fontSize) : 0;
+    return { cache, fontSize, emojiCorrection };
+  }
+  function clearMeasurementCaches() {
+    segmentMetricCaches.clear();
+    emojiCorrectionCache.clear();
+    sharedGraphemeSegmenter = null;
+  }
+
+  // src/line-break.ts
+  function canBreakAfter(kind) {
+    return kind === "space" || kind === "preserved-space" || kind === "tab" || kind === "zero-width-break" || kind === "soft-hyphen";
+  }
+  function isSimpleCollapsibleSpace(kind) {
+    return kind === "space";
+  }
+  function getTabAdvance(lineWidth, tabStopAdvance) {
+    if (tabStopAdvance <= 0) return 0;
+    const remainder = lineWidth % tabStopAdvance;
+    if (Math.abs(remainder) <= 1e-6) return tabStopAdvance;
+    return tabStopAdvance - remainder;
+  }
+  function getBreakableAdvance(graphemeWidths, graphemePrefixWidths, graphemeIndex, preferPrefixWidths) {
+    if (!preferPrefixWidths || graphemePrefixWidths === null) {
+      return graphemeWidths[graphemeIndex];
+    }
+    return graphemePrefixWidths[graphemeIndex] - (graphemeIndex > 0 ? graphemePrefixWidths[graphemeIndex - 1] : 0);
+  }
+  function fitSoftHyphenBreak(graphemeWidths, initialWidth, maxWidth, lineFitEpsilon, discretionaryHyphenWidth, cumulativeWidths) {
+    let fitCount = 0;
+    let fittedWidth = initialWidth;
+    while (fitCount < graphemeWidths.length) {
+      const nextWidth = cumulativeWidths ? initialWidth + graphemeWidths[fitCount] : fittedWidth + graphemeWidths[fitCount];
+      const nextLineWidth = fitCount + 1 < graphemeWidths.length ? nextWidth + discretionaryHyphenWidth : nextWidth;
+      if (nextLineWidth > maxWidth + lineFitEpsilon) break;
+      fittedWidth = nextWidth;
+      fitCount++;
+    }
+    return { fitCount, fittedWidth };
+  }
+  function findChunkIndexForStart(prepared, segmentIndex) {
+    for (let i = 0; i < prepared.chunks.length; i++) {
+      const chunk = prepared.chunks[i];
+      if (segmentIndex < chunk.consumedEndSegmentIndex) return i;
+    }
+    return -1;
+  }
+  function normalizeLineStart(prepared, start) {
+    let segmentIndex = start.segmentIndex;
+    const graphemeIndex = start.graphemeIndex;
+    if (segmentIndex >= prepared.widths.length) return null;
+    if (graphemeIndex > 0) return start;
+    const chunkIndex = findChunkIndexForStart(prepared, segmentIndex);
+    if (chunkIndex < 0) return null;
+    const chunk = prepared.chunks[chunkIndex];
+    if (chunk.startSegmentIndex === chunk.endSegmentIndex && segmentIndex === chunk.startSegmentIndex) {
+      return { segmentIndex, graphemeIndex: 0 };
+    }
+    if (segmentIndex < chunk.startSegmentIndex) segmentIndex = chunk.startSegmentIndex;
+    while (segmentIndex < chunk.endSegmentIndex) {
+      const kind = prepared.kinds[segmentIndex];
+      if (kind !== "space" && kind !== "zero-width-break" && kind !== "soft-hyphen") {
+        return { segmentIndex, graphemeIndex: 0 };
+      }
+      segmentIndex++;
+    }
+    if (chunk.consumedEndSegmentIndex >= prepared.widths.length) return null;
+    return { segmentIndex: chunk.consumedEndSegmentIndex, graphemeIndex: 0 };
+  }
+  function countPreparedLines(prepared, maxWidth) {
+    if (prepared.simpleLineWalkFastPath) {
+      return countPreparedLinesSimple(prepared, maxWidth);
+    }
+    return walkPreparedLines(prepared, maxWidth);
+  }
+  function countPreparedLinesSimple(prepared, maxWidth) {
+    const { widths, kinds, breakableWidths, breakablePrefixWidths } = prepared;
+    if (widths.length === 0) return 0;
+    const engineProfile = getEngineProfile();
+    const lineFitEpsilon = engineProfile.lineFitEpsilon;
+    let lineCount = 0;
+    let lineW = 0;
+    let hasContent = false;
+    function placeOnFreshLine(segmentIndex) {
+      const w = widths[segmentIndex];
+      if (w > maxWidth && breakableWidths[segmentIndex] !== null) {
+        const gWidths = breakableWidths[segmentIndex];
+        const gPrefixWidths = breakablePrefixWidths[segmentIndex] ?? null;
+        lineW = 0;
+        for (let g = 0; g < gWidths.length; g++) {
+          const gw = getBreakableAdvance(
+            gWidths,
+            gPrefixWidths,
+            g,
+            engineProfile.preferPrefixWidthsForBreakableRuns
+          );
+          if (lineW > 0 && lineW + gw > maxWidth + lineFitEpsilon) {
+            lineCount++;
+            lineW = gw;
+          } else {
+            if (lineW === 0) lineCount++;
+            lineW += gw;
+          }
+        }
+      } else {
+        lineW = w;
+        lineCount++;
+      }
+      hasContent = true;
+    }
+    for (let i = 0; i < widths.length; i++) {
+      const w = widths[i];
+      const kind = kinds[i];
+      if (!hasContent) {
+        placeOnFreshLine(i);
+        continue;
+      }
+      const newW = lineW + w;
+      if (newW > maxWidth + lineFitEpsilon) {
+        if (isSimpleCollapsibleSpace(kind)) continue;
+        lineW = 0;
+        hasContent = false;
+        placeOnFreshLine(i);
+        continue;
+      }
+      lineW = newW;
+    }
+    if (!hasContent) return lineCount + 1;
+    return lineCount;
+  }
+  function walkPreparedLinesSimple(prepared, maxWidth, onLine) {
+    const { widths, kinds, breakableWidths, breakablePrefixWidths } = prepared;
+    if (widths.length === 0) return 0;
+    const engineProfile = getEngineProfile();
+    const lineFitEpsilon = engineProfile.lineFitEpsilon;
+    let lineCount = 0;
+    let lineW = 0;
+    let hasContent = false;
+    let lineStartSegmentIndex = 0;
+    let lineStartGraphemeIndex = 0;
+    let lineEndSegmentIndex = 0;
+    let lineEndGraphemeIndex = 0;
+    let pendingBreakSegmentIndex = -1;
+    let pendingBreakPaintWidth = 0;
+    function clearPendingBreak() {
+      pendingBreakSegmentIndex = -1;
+      pendingBreakPaintWidth = 0;
+    }
+    function emitCurrentLine(endSegmentIndex = lineEndSegmentIndex, endGraphemeIndex = lineEndGraphemeIndex, width = lineW) {
+      lineCount++;
+      onLine?.({
+        startSegmentIndex: lineStartSegmentIndex,
+        startGraphemeIndex: lineStartGraphemeIndex,
+        endSegmentIndex,
+        endGraphemeIndex,
+        width
+      });
+      lineW = 0;
+      hasContent = false;
+      clearPendingBreak();
+    }
+    function startLineAtSegment(segmentIndex, width) {
+      hasContent = true;
+      lineStartSegmentIndex = segmentIndex;
+      lineStartGraphemeIndex = 0;
+      lineEndSegmentIndex = segmentIndex + 1;
+      lineEndGraphemeIndex = 0;
+      lineW = width;
+    }
+    function startLineAtGrapheme(segmentIndex, graphemeIndex, width) {
+      hasContent = true;
+      lineStartSegmentIndex = segmentIndex;
+      lineStartGraphemeIndex = graphemeIndex;
+      lineEndSegmentIndex = segmentIndex;
+      lineEndGraphemeIndex = graphemeIndex + 1;
+      lineW = width;
+    }
+    function appendWholeSegment(segmentIndex, width) {
+      if (!hasContent) {
+        startLineAtSegment(segmentIndex, width);
+        return;
+      }
+      lineW += width;
+      lineEndSegmentIndex = segmentIndex + 1;
+      lineEndGraphemeIndex = 0;
+    }
+    function updatePendingBreak(segmentIndex, segmentWidth) {
+      if (!canBreakAfter(kinds[segmentIndex])) return;
+      pendingBreakSegmentIndex = segmentIndex + 1;
+      pendingBreakPaintWidth = lineW - segmentWidth;
+    }
+    function appendBreakableSegment(segmentIndex) {
+      appendBreakableSegmentFrom(segmentIndex, 0);
+    }
+    function appendBreakableSegmentFrom(segmentIndex, startGraphemeIndex) {
+      const gWidths = breakableWidths[segmentIndex];
+      const gPrefixWidths = breakablePrefixWidths[segmentIndex] ?? null;
+      for (let g = startGraphemeIndex; g < gWidths.length; g++) {
+        const gw = getBreakableAdvance(
+          gWidths,
+          gPrefixWidths,
+          g,
+          engineProfile.preferPrefixWidthsForBreakableRuns
+        );
+        if (!hasContent) {
+          startLineAtGrapheme(segmentIndex, g, gw);
+          continue;
+        }
+        if (lineW + gw > maxWidth + lineFitEpsilon) {
+          emitCurrentLine();
+          startLineAtGrapheme(segmentIndex, g, gw);
+        } else {
+          lineW += gw;
+          lineEndSegmentIndex = segmentIndex;
+          lineEndGraphemeIndex = g + 1;
+        }
+      }
+      if (hasContent && lineEndSegmentIndex === segmentIndex && lineEndGraphemeIndex === gWidths.length) {
+        lineEndSegmentIndex = segmentIndex + 1;
+        lineEndGraphemeIndex = 0;
+      }
+    }
+    let i = 0;
+    while (i < widths.length) {
+      const w = widths[i];
+      const kind = kinds[i];
+      if (!hasContent) {
+        if (w > maxWidth && breakableWidths[i] !== null) {
+          appendBreakableSegment(i);
+        } else {
+          startLineAtSegment(i, w);
+        }
+        updatePendingBreak(i, w);
+        i++;
+        continue;
+      }
+      const newW = lineW + w;
+      if (newW > maxWidth + lineFitEpsilon) {
+        if (canBreakAfter(kind)) {
+          appendWholeSegment(i, w);
+          emitCurrentLine(i + 1, 0, lineW - w);
+          i++;
+          continue;
+        }
+        if (pendingBreakSegmentIndex >= 0) {
+          emitCurrentLine(pendingBreakSegmentIndex, 0, pendingBreakPaintWidth);
+          continue;
+        }
+        if (w > maxWidth && breakableWidths[i] !== null) {
+          emitCurrentLine();
+          appendBreakableSegment(i);
+          i++;
+          continue;
+        }
+        emitCurrentLine();
+        continue;
+      }
+      appendWholeSegment(i, w);
+      updatePendingBreak(i, w);
+      i++;
+    }
+    if (hasContent) emitCurrentLine();
+    return lineCount;
+  }
+  function walkPreparedLines(prepared, maxWidth, onLine) {
+    if (prepared.simpleLineWalkFastPath) {
+      return walkPreparedLinesSimple(prepared, maxWidth, onLine);
+    }
+    const {
+      widths,
+      lineEndFitAdvances,
+      lineEndPaintAdvances,
+      kinds,
+      breakableWidths,
+      breakablePrefixWidths,
+      discretionaryHyphenWidth,
+      tabStopAdvance,
+      chunks
+    } = prepared;
+    if (widths.length === 0 || chunks.length === 0) return 0;
+    const engineProfile = getEngineProfile();
+    const lineFitEpsilon = engineProfile.lineFitEpsilon;
+    let lineCount = 0;
+    let lineW = 0;
+    let hasContent = false;
+    let lineStartSegmentIndex = 0;
+    let lineStartGraphemeIndex = 0;
+    let lineEndSegmentIndex = 0;
+    let lineEndGraphemeIndex = 0;
+    let pendingBreakSegmentIndex = -1;
+    let pendingBreakFitWidth = 0;
+    let pendingBreakPaintWidth = 0;
+    let pendingBreakKind = null;
+    function clearPendingBreak() {
+      pendingBreakSegmentIndex = -1;
+      pendingBreakFitWidth = 0;
+      pendingBreakPaintWidth = 0;
+      pendingBreakKind = null;
+    }
+    function emitCurrentLine(endSegmentIndex = lineEndSegmentIndex, endGraphemeIndex = lineEndGraphemeIndex, width = lineW) {
+      lineCount++;
+      onLine?.({
+        startSegmentIndex: lineStartSegmentIndex,
+        startGraphemeIndex: lineStartGraphemeIndex,
+        endSegmentIndex,
+        endGraphemeIndex,
+        width
+      });
+      lineW = 0;
+      hasContent = false;
+      clearPendingBreak();
+    }
+    function startLineAtSegment(segmentIndex, width) {
+      hasContent = true;
+      lineStartSegmentIndex = segmentIndex;
+      lineStartGraphemeIndex = 0;
+      lineEndSegmentIndex = segmentIndex + 1;
+      lineEndGraphemeIndex = 0;
+      lineW = width;
+    }
+    function startLineAtGrapheme(segmentIndex, graphemeIndex, width) {
+      hasContent = true;
+      lineStartSegmentIndex = segmentIndex;
+      lineStartGraphemeIndex = graphemeIndex;
+      lineEndSegmentIndex = segmentIndex;
+      lineEndGraphemeIndex = graphemeIndex + 1;
+      lineW = width;
+    }
+    function appendWholeSegment(segmentIndex, width) {
+      if (!hasContent) {
+        startLineAtSegment(segmentIndex, width);
+        return;
+      }
+      lineW += width;
+      lineEndSegmentIndex = segmentIndex + 1;
+      lineEndGraphemeIndex = 0;
+    }
+    function updatePendingBreakForWholeSegment(segmentIndex, segmentWidth) {
+      if (!canBreakAfter(kinds[segmentIndex])) return;
+      const fitAdvance = kinds[segmentIndex] === "tab" ? 0 : lineEndFitAdvances[segmentIndex];
+      const paintAdvance = kinds[segmentIndex] === "tab" ? segmentWidth : lineEndPaintAdvances[segmentIndex];
+      pendingBreakSegmentIndex = segmentIndex + 1;
+      pendingBreakFitWidth = lineW - segmentWidth + fitAdvance;
+      pendingBreakPaintWidth = lineW - segmentWidth + paintAdvance;
+      pendingBreakKind = kinds[segmentIndex];
+    }
+    function appendBreakableSegment(segmentIndex) {
+      appendBreakableSegmentFrom(segmentIndex, 0);
+    }
+    function appendBreakableSegmentFrom(segmentIndex, startGraphemeIndex) {
+      const gWidths = breakableWidths[segmentIndex];
+      const gPrefixWidths = breakablePrefixWidths[segmentIndex] ?? null;
+      for (let g = startGraphemeIndex; g < gWidths.length; g++) {
+        const gw = getBreakableAdvance(
+          gWidths,
+          gPrefixWidths,
+          g,
+          engineProfile.preferPrefixWidthsForBreakableRuns
+        );
+        if (!hasContent) {
+          startLineAtGrapheme(segmentIndex, g, gw);
+          continue;
+        }
+        if (lineW + gw > maxWidth + lineFitEpsilon) {
+          emitCurrentLine();
+          startLineAtGrapheme(segmentIndex, g, gw);
+        } else {
+          lineW += gw;
+          lineEndSegmentIndex = segmentIndex;
+          lineEndGraphemeIndex = g + 1;
+        }
+      }
+      if (hasContent && lineEndSegmentIndex === segmentIndex && lineEndGraphemeIndex === gWidths.length) {
+        lineEndSegmentIndex = segmentIndex + 1;
+        lineEndGraphemeIndex = 0;
+      }
+    }
+    function continueSoftHyphenBreakableSegment(segmentIndex) {
+      if (pendingBreakKind !== "soft-hyphen") return false;
+      const gWidths = breakableWidths[segmentIndex];
+      if (gWidths === null) return false;
+      const fitWidths = engineProfile.preferPrefixWidthsForBreakableRuns ? breakablePrefixWidths[segmentIndex] ?? gWidths : gWidths;
+      const usesPrefixWidths = fitWidths !== gWidths;
+      const { fitCount, fittedWidth } = fitSoftHyphenBreak(
+        fitWidths,
+        lineW,
+        maxWidth,
+        lineFitEpsilon,
+        discretionaryHyphenWidth,
+        usesPrefixWidths
+      );
+      if (fitCount === 0) return false;
+      lineW = fittedWidth;
+      lineEndSegmentIndex = segmentIndex;
+      lineEndGraphemeIndex = fitCount;
+      clearPendingBreak();
+      if (fitCount === gWidths.length) {
+        lineEndSegmentIndex = segmentIndex + 1;
+        lineEndGraphemeIndex = 0;
+        return true;
+      }
+      emitCurrentLine(
+        segmentIndex,
+        fitCount,
+        fittedWidth + discretionaryHyphenWidth
+      );
+      appendBreakableSegmentFrom(segmentIndex, fitCount);
+      return true;
+    }
+    function emitEmptyChunk(chunk) {
+      lineCount++;
+      onLine?.({
+        startSegmentIndex: chunk.startSegmentIndex,
+        startGraphemeIndex: 0,
+        endSegmentIndex: chunk.consumedEndSegmentIndex,
+        endGraphemeIndex: 0,
+        width: 0
+      });
+      clearPendingBreak();
+    }
+    for (let chunkIndex = 0; chunkIndex < chunks.length; chunkIndex++) {
+      const chunk = chunks[chunkIndex];
+      if (chunk.startSegmentIndex === chunk.endSegmentIndex) {
+        emitEmptyChunk(chunk);
+        continue;
+      }
+      hasContent = false;
+      lineW = 0;
+      lineStartSegmentIndex = chunk.startSegmentIndex;
+      lineStartGraphemeIndex = 0;
+      lineEndSegmentIndex = chunk.startSegmentIndex;
+      lineEndGraphemeIndex = 0;
+      clearPendingBreak();
+      let i = chunk.startSegmentIndex;
+      while (i < chunk.endSegmentIndex) {
+        const kind = kinds[i];
+        const w = kind === "tab" ? getTabAdvance(lineW, tabStopAdvance) : widths[i];
+        if (kind === "soft-hyphen") {
+          if (hasContent) {
+            lineEndSegmentIndex = i + 1;
+            lineEndGraphemeIndex = 0;
+            pendingBreakSegmentIndex = i + 1;
+            pendingBreakFitWidth = lineW + discretionaryHyphenWidth;
+            pendingBreakPaintWidth = lineW + discretionaryHyphenWidth;
+            pendingBreakKind = kind;
+          }
+          i++;
+          continue;
+        }
+        if (!hasContent) {
+          if (w > maxWidth && breakableWidths[i] !== null) {
+            appendBreakableSegment(i);
+          } else {
+            startLineAtSegment(i, w);
+          }
+          updatePendingBreakForWholeSegment(i, w);
+          i++;
+          continue;
+        }
+        const newW = lineW + w;
+        if (newW > maxWidth + lineFitEpsilon) {
+          const currentBreakFitWidth = lineW + (kind === "tab" ? 0 : lineEndFitAdvances[i]);
+          const currentBreakPaintWidth = lineW + (kind === "tab" ? w : lineEndPaintAdvances[i]);
+          if (pendingBreakKind === "soft-hyphen" && engineProfile.preferEarlySoftHyphenBreak && pendingBreakFitWidth <= maxWidth + lineFitEpsilon) {
+            emitCurrentLine(pendingBreakSegmentIndex, 0, pendingBreakPaintWidth);
+            continue;
+          }
+          if (pendingBreakKind === "soft-hyphen" && continueSoftHyphenBreakableSegment(i)) {
+            i++;
+            continue;
+          }
+          if (canBreakAfter(kind) && currentBreakFitWidth <= maxWidth + lineFitEpsilon) {
+            appendWholeSegment(i, w);
+            emitCurrentLine(i + 1, 0, currentBreakPaintWidth);
+            i++;
+            continue;
+          }
+          if (pendingBreakSegmentIndex >= 0 && pendingBreakFitWidth <= maxWidth + lineFitEpsilon) {
+            emitCurrentLine(pendingBreakSegmentIndex, 0, pendingBreakPaintWidth);
+            continue;
+          }
+          if (w > maxWidth && breakableWidths[i] !== null) {
+            emitCurrentLine();
+            appendBreakableSegment(i);
+            i++;
+            continue;
+          }
+          emitCurrentLine();
+          continue;
+        }
+        appendWholeSegment(i, w);
+        updatePendingBreakForWholeSegment(i, w);
+        i++;
+      }
+      if (hasContent) {
+        const finalPaintWidth = pendingBreakSegmentIndex === chunk.consumedEndSegmentIndex ? pendingBreakPaintWidth : lineW;
+        emitCurrentLine(chunk.consumedEndSegmentIndex, 0, finalPaintWidth);
+      }
+    }
+    return lineCount;
+  }
+  function layoutNextLineRange(prepared, start, maxWidth) {
+    const normalizedStart = normalizeLineStart(prepared, start);
+    if (normalizedStart === null) return null;
+    if (prepared.simpleLineWalkFastPath) {
+      return layoutNextLineRangeSimple(prepared, normalizedStart, maxWidth);
+    }
+    const chunkIndex = findChunkIndexForStart(prepared, normalizedStart.segmentIndex);
+    if (chunkIndex < 0) return null;
+    const chunk = prepared.chunks[chunkIndex];
+    if (chunk.startSegmentIndex === chunk.endSegmentIndex) {
+      return {
+        startSegmentIndex: chunk.startSegmentIndex,
+        startGraphemeIndex: 0,
+        endSegmentIndex: chunk.consumedEndSegmentIndex,
+        endGraphemeIndex: 0,
+        width: 0
+      };
+    }
+    const {
+      widths,
+      lineEndFitAdvances,
+      lineEndPaintAdvances,
+      kinds,
+      breakableWidths,
+      breakablePrefixWidths,
+      discretionaryHyphenWidth,
+      tabStopAdvance
+    } = prepared;
+    const engineProfile = getEngineProfile();
+    const lineFitEpsilon = engineProfile.lineFitEpsilon;
+    let lineW = 0;
+    let hasContent = false;
+    const lineStartSegmentIndex = normalizedStart.segmentIndex;
+    const lineStartGraphemeIndex = normalizedStart.graphemeIndex;
+    let lineEndSegmentIndex = lineStartSegmentIndex;
+    let lineEndGraphemeIndex = lineStartGraphemeIndex;
+    let pendingBreakSegmentIndex = -1;
+    let pendingBreakFitWidth = 0;
+    let pendingBreakPaintWidth = 0;
+    let pendingBreakKind = null;
+    function clearPendingBreak() {
+      pendingBreakSegmentIndex = -1;
+      pendingBreakFitWidth = 0;
+      pendingBreakPaintWidth = 0;
+      pendingBreakKind = null;
+    }
+    function finishLine(endSegmentIndex = lineEndSegmentIndex, endGraphemeIndex = lineEndGraphemeIndex, width = lineW) {
+      if (!hasContent) return null;
+      return {
+        startSegmentIndex: lineStartSegmentIndex,
+        startGraphemeIndex: lineStartGraphemeIndex,
+        endSegmentIndex,
+        endGraphemeIndex,
+        width
+      };
+    }
+    function startLineAtSegment(segmentIndex, width) {
+      hasContent = true;
+      lineEndSegmentIndex = segmentIndex + 1;
+      lineEndGraphemeIndex = 0;
+      lineW = width;
+    }
+    function startLineAtGrapheme(segmentIndex, graphemeIndex, width) {
+      hasContent = true;
+      lineEndSegmentIndex = segmentIndex;
+      lineEndGraphemeIndex = graphemeIndex + 1;
+      lineW = width;
+    }
+    function appendWholeSegment(segmentIndex, width) {
+      if (!hasContent) {
+        startLineAtSegment(segmentIndex, width);
+        return;
+      }
+      lineW += width;
+      lineEndSegmentIndex = segmentIndex + 1;
+      lineEndGraphemeIndex = 0;
+    }
+    function updatePendingBreakForWholeSegment(segmentIndex, segmentWidth) {
+      if (!canBreakAfter(kinds[segmentIndex])) return;
+      const fitAdvance = kinds[segmentIndex] === "tab" ? 0 : lineEndFitAdvances[segmentIndex];
+      const paintAdvance = kinds[segmentIndex] === "tab" ? segmentWidth : lineEndPaintAdvances[segmentIndex];
+      pendingBreakSegmentIndex = segmentIndex + 1;
+      pendingBreakFitWidth = lineW - segmentWidth + fitAdvance;
+      pendingBreakPaintWidth = lineW - segmentWidth + paintAdvance;
+      pendingBreakKind = kinds[segmentIndex];
+    }
+    function appendBreakableSegmentFrom(segmentIndex, startGraphemeIndex) {
+      const gWidths = breakableWidths[segmentIndex];
+      const gPrefixWidths = breakablePrefixWidths[segmentIndex] ?? null;
+      for (let g = startGraphemeIndex; g < gWidths.length; g++) {
+        const gw = getBreakableAdvance(
+          gWidths,
+          gPrefixWidths,
+          g,
+          engineProfile.preferPrefixWidthsForBreakableRuns
+        );
+        if (!hasContent) {
+          startLineAtGrapheme(segmentIndex, g, gw);
+          continue;
+        }
+        if (lineW + gw > maxWidth + lineFitEpsilon) {
+          return finishLine();
+        }
+        lineW += gw;
+        lineEndSegmentIndex = segmentIndex;
+        lineEndGraphemeIndex = g + 1;
+      }
+      if (hasContent && lineEndSegmentIndex === segmentIndex && lineEndGraphemeIndex === gWidths.length) {
+        lineEndSegmentIndex = segmentIndex + 1;
+        lineEndGraphemeIndex = 0;
+      }
+      return null;
+    }
+    function maybeFinishAtSoftHyphen(segmentIndex) {
+      if (pendingBreakKind !== "soft-hyphen" || pendingBreakSegmentIndex < 0) return null;
+      const gWidths = breakableWidths[segmentIndex] ?? null;
+      if (gWidths !== null) {
+        const fitWidths = engineProfile.preferPrefixWidthsForBreakableRuns ? breakablePrefixWidths[segmentIndex] ?? gWidths : gWidths;
+        const usesPrefixWidths = fitWidths !== gWidths;
+        const { fitCount, fittedWidth } = fitSoftHyphenBreak(
+          fitWidths,
+          lineW,
+          maxWidth,
+          lineFitEpsilon,
+          discretionaryHyphenWidth,
+          usesPrefixWidths
+        );
+        if (fitCount === gWidths.length) {
+          lineW = fittedWidth;
+          lineEndSegmentIndex = segmentIndex + 1;
+          lineEndGraphemeIndex = 0;
+          clearPendingBreak();
+          return null;
+        }
+        if (fitCount > 0) {
+          return finishLine(
+            segmentIndex,
+            fitCount,
+            fittedWidth + discretionaryHyphenWidth
+          );
+        }
+      }
+      if (pendingBreakFitWidth <= maxWidth + lineFitEpsilon) {
+        return finishLine(pendingBreakSegmentIndex, 0, pendingBreakPaintWidth);
+      }
+      return null;
+    }
+    for (let i = normalizedStart.segmentIndex; i < chunk.endSegmentIndex; i++) {
+      const kind = kinds[i];
+      const startGraphemeIndex = i === normalizedStart.segmentIndex ? normalizedStart.graphemeIndex : 0;
+      const w = kind === "tab" ? getTabAdvance(lineW, tabStopAdvance) : widths[i];
+      if (kind === "soft-hyphen" && startGraphemeIndex === 0) {
+        if (hasContent) {
+          lineEndSegmentIndex = i + 1;
+          lineEndGraphemeIndex = 0;
+          pendingBreakSegmentIndex = i + 1;
+          pendingBreakFitWidth = lineW + discretionaryHyphenWidth;
+          pendingBreakPaintWidth = lineW + discretionaryHyphenWidth;
+          pendingBreakKind = kind;
+        }
+        continue;
+      }
+      if (!hasContent) {
+        if (startGraphemeIndex > 0) {
+          const line = appendBreakableSegmentFrom(i, startGraphemeIndex);
+          if (line !== null) return line;
+        } else if (w > maxWidth && breakableWidths[i] !== null) {
+          const line = appendBreakableSegmentFrom(i, 0);
+          if (line !== null) return line;
+        } else {
+          startLineAtSegment(i, w);
+        }
+        updatePendingBreakForWholeSegment(i, w);
+        continue;
+      }
+      const newW = lineW + w;
+      if (newW > maxWidth + lineFitEpsilon) {
+        const currentBreakFitWidth = lineW + (kind === "tab" ? 0 : lineEndFitAdvances[i]);
+        const currentBreakPaintWidth = lineW + (kind === "tab" ? w : lineEndPaintAdvances[i]);
+        if (pendingBreakKind === "soft-hyphen" && engineProfile.preferEarlySoftHyphenBreak && pendingBreakFitWidth <= maxWidth + lineFitEpsilon) {
+          return finishLine(pendingBreakSegmentIndex, 0, pendingBreakPaintWidth);
+        }
+        const softBreakLine = maybeFinishAtSoftHyphen(i);
+        if (softBreakLine !== null) return softBreakLine;
+        if (canBreakAfter(kind) && currentBreakFitWidth <= maxWidth + lineFitEpsilon) {
+          appendWholeSegment(i, w);
+          return finishLine(i + 1, 0, currentBreakPaintWidth);
+        }
+        if (pendingBreakSegmentIndex >= 0 && pendingBreakFitWidth <= maxWidth + lineFitEpsilon) {
+          return finishLine(pendingBreakSegmentIndex, 0, pendingBreakPaintWidth);
+        }
+        if (w > maxWidth && breakableWidths[i] !== null) {
+          const currentLine = finishLine();
+          if (currentLine !== null) return currentLine;
+          const line = appendBreakableSegmentFrom(i, 0);
+          if (line !== null) return line;
+        }
+        return finishLine();
+      }
+      appendWholeSegment(i, w);
+      updatePendingBreakForWholeSegment(i, w);
+    }
+    if (pendingBreakSegmentIndex === chunk.consumedEndSegmentIndex && lineEndGraphemeIndex === 0) {
+      return finishLine(chunk.consumedEndSegmentIndex, 0, pendingBreakPaintWidth);
+    }
+    return finishLine(chunk.consumedEndSegmentIndex, 0, lineW);
+  }
+  function layoutNextLineRangeSimple(prepared, normalizedStart, maxWidth) {
+    const { widths, kinds, breakableWidths, breakablePrefixWidths } = prepared;
+    const engineProfile = getEngineProfile();
+    const lineFitEpsilon = engineProfile.lineFitEpsilon;
+    let lineW = 0;
+    let hasContent = false;
+    const lineStartSegmentIndex = normalizedStart.segmentIndex;
+    const lineStartGraphemeIndex = normalizedStart.graphemeIndex;
+    let lineEndSegmentIndex = lineStartSegmentIndex;
+    let lineEndGraphemeIndex = lineStartGraphemeIndex;
+    let pendingBreakSegmentIndex = -1;
+    let pendingBreakPaintWidth = 0;
+    function finishLine(endSegmentIndex = lineEndSegmentIndex, endGraphemeIndex = lineEndGraphemeIndex, width = lineW) {
+      if (!hasContent) return null;
+      return {
+        startSegmentIndex: lineStartSegmentIndex,
+        startGraphemeIndex: lineStartGraphemeIndex,
+        endSegmentIndex,
+        endGraphemeIndex,
+        width
+      };
+    }
+    function startLineAtSegment(segmentIndex, width) {
+      hasContent = true;
+      lineEndSegmentIndex = segmentIndex + 1;
+      lineEndGraphemeIndex = 0;
+      lineW = width;
+    }
+    function startLineAtGrapheme(segmentIndex, graphemeIndex, width) {
+      hasContent = true;
+      lineEndSegmentIndex = segmentIndex;
+      lineEndGraphemeIndex = graphemeIndex + 1;
+      lineW = width;
+    }
+    function appendWholeSegment(segmentIndex, width) {
+      if (!hasContent) {
+        startLineAtSegment(segmentIndex, width);
+        return;
+      }
+      lineW += width;
+      lineEndSegmentIndex = segmentIndex + 1;
+      lineEndGraphemeIndex = 0;
+    }
+    function updatePendingBreak(segmentIndex, segmentWidth) {
+      if (!canBreakAfter(kinds[segmentIndex])) return;
+      pendingBreakSegmentIndex = segmentIndex + 1;
+      pendingBreakPaintWidth = lineW - segmentWidth;
+    }
+    function appendBreakableSegmentFrom(segmentIndex, startGraphemeIndex) {
+      const gWidths = breakableWidths[segmentIndex];
+      const gPrefixWidths = breakablePrefixWidths[segmentIndex] ?? null;
+      for (let g = startGraphemeIndex; g < gWidths.length; g++) {
+        const gw = getBreakableAdvance(
+          gWidths,
+          gPrefixWidths,
+          g,
+          engineProfile.preferPrefixWidthsForBreakableRuns
+        );
+        if (!hasContent) {
+          startLineAtGrapheme(segmentIndex, g, gw);
+          continue;
+        }
+        if (lineW + gw > maxWidth + lineFitEpsilon) {
+          return finishLine();
+        }
+        lineW += gw;
+        lineEndSegmentIndex = segmentIndex;
+        lineEndGraphemeIndex = g + 1;
+      }
+      if (hasContent && lineEndSegmentIndex === segmentIndex && lineEndGraphemeIndex === gWidths.length) {
+        lineEndSegmentIndex = segmentIndex + 1;
+        lineEndGraphemeIndex = 0;
+      }
+      return null;
+    }
+    for (let i = normalizedStart.segmentIndex; i < widths.length; i++) {
+      const w = widths[i];
+      const kind = kinds[i];
+      const startGraphemeIndex = i === normalizedStart.segmentIndex ? normalizedStart.graphemeIndex : 0;
+      if (!hasContent) {
+        if (startGraphemeIndex > 0) {
+          const line = appendBreakableSegmentFrom(i, startGraphemeIndex);
+          if (line !== null) return line;
+        } else if (w > maxWidth && breakableWidths[i] !== null) {
+          const line = appendBreakableSegmentFrom(i, 0);
+          if (line !== null) return line;
+        } else {
+          startLineAtSegment(i, w);
+        }
+        updatePendingBreak(i, w);
+        continue;
+      }
+      const newW = lineW + w;
+      if (newW > maxWidth + lineFitEpsilon) {
+        if (canBreakAfter(kind)) {
+          appendWholeSegment(i, w);
+          return finishLine(i + 1, 0, lineW - w);
+        }
+        if (pendingBreakSegmentIndex >= 0) {
+          return finishLine(pendingBreakSegmentIndex, 0, pendingBreakPaintWidth);
+        }
+        if (w > maxWidth && breakableWidths[i] !== null) {
+          const currentLine = finishLine();
+          if (currentLine !== null) return currentLine;
+          const line = appendBreakableSegmentFrom(i, 0);
+          if (line !== null) return line;
+        }
+        return finishLine();
+      }
+      appendWholeSegment(i, w);
+      updatePendingBreak(i, w);
+    }
+    return finishLine();
+  }
+
+  // src/layout.ts
+  var sharedGraphemeSegmenter2 = null;
+  var sharedLineTextCaches = /* @__PURE__ */ new WeakMap();
+  function getSharedGraphemeSegmenter2() {
+    if (sharedGraphemeSegmenter2 === null) {
+      sharedGraphemeSegmenter2 = new Intl.Segmenter(void 0, { granularity: "grapheme" });
+    }
+    return sharedGraphemeSegmenter2;
+  }
+  function createEmptyPrepared(includeSegments) {
+    if (includeSegments) {
+      return {
+        widths: [],
+        lineEndFitAdvances: [],
+        lineEndPaintAdvances: [],
+        kinds: [],
+        simpleLineWalkFastPath: true,
+        segLevels: null,
+        breakableWidths: [],
+        breakablePrefixWidths: [],
+        discretionaryHyphenWidth: 0,
+        tabStopAdvance: 0,
+        chunks: [],
+        segments: []
+      };
+    }
+    return {
+      widths: [],
+      lineEndFitAdvances: [],
+      lineEndPaintAdvances: [],
+      kinds: [],
+      simpleLineWalkFastPath: true,
+      segLevels: null,
+      breakableWidths: [],
+      breakablePrefixWidths: [],
+      discretionaryHyphenWidth: 0,
+      tabStopAdvance: 0,
+      chunks: []
+    };
+  }
+  function measureAnalysis(analysis, font, includeSegments) {
+    const graphemeSegmenter = getSharedGraphemeSegmenter2();
+    const engineProfile = getEngineProfile();
+    const { cache, emojiCorrection } = getFontMeasurementState(
+      font,
+      textMayContainEmoji(analysis.normalized)
+    );
+    const discretionaryHyphenWidth = getCorrectedSegmentWidth("-", getSegmentMetrics("-", cache), emojiCorrection);
+    const spaceWidth = getCorrectedSegmentWidth(" ", getSegmentMetrics(" ", cache), emojiCorrection);
+    const tabStopAdvance = spaceWidth * 8;
+    if (analysis.len === 0) return createEmptyPrepared(includeSegments);
+    const widths = [];
+    const lineEndFitAdvances = [];
+    const lineEndPaintAdvances = [];
+    const kinds = [];
+    let simpleLineWalkFastPath = analysis.chunks.length <= 1;
+    const segStarts = includeSegments ? [] : null;
+    const breakableWidths = [];
+    const breakablePrefixWidths = [];
+    const segments = includeSegments ? [] : null;
+    const preparedStartByAnalysisIndex = Array.from({ length: analysis.len });
+    const preparedEndByAnalysisIndex = Array.from({ length: analysis.len });
+    function pushMeasuredSegment(text, width, lineEndFitAdvance, lineEndPaintAdvance, kind, start, breakable, breakablePrefix) {
+      if (kind !== "text" && kind !== "space" && kind !== "zero-width-break") {
+        simpleLineWalkFastPath = false;
+      }
+      widths.push(width);
+      lineEndFitAdvances.push(lineEndFitAdvance);
+      lineEndPaintAdvances.push(lineEndPaintAdvance);
+      kinds.push(kind);
+      segStarts?.push(start);
+      breakableWidths.push(breakable);
+      breakablePrefixWidths.push(breakablePrefix);
+      if (segments !== null) segments.push(text);
+    }
+    for (let mi = 0; mi < analysis.len; mi++) {
+      preparedStartByAnalysisIndex[mi] = widths.length;
+      const segText = analysis.texts[mi];
+      const segWordLike = analysis.isWordLike[mi];
+      const segKind = analysis.kinds[mi];
+      const segStart = analysis.starts[mi];
+      if (segKind === "soft-hyphen") {
+        pushMeasuredSegment(
+          segText,
+          0,
+          discretionaryHyphenWidth,
+          discretionaryHyphenWidth,
+          segKind,
+          segStart,
+          null,
+          null
+        );
+        preparedEndByAnalysisIndex[mi] = widths.length;
+        continue;
+      }
+      if (segKind === "hard-break") {
+        pushMeasuredSegment(segText, 0, 0, 0, segKind, segStart, null, null);
+        preparedEndByAnalysisIndex[mi] = widths.length;
+        continue;
+      }
+      if (segKind === "tab") {
+        pushMeasuredSegment(segText, 0, 0, 0, segKind, segStart, null, null);
+        preparedEndByAnalysisIndex[mi] = widths.length;
+        continue;
+      }
+      const segMetrics = getSegmentMetrics(segText, cache);
+      if (segKind === "text" && segMetrics.containsCJK) {
+        let unitText = "";
+        let unitStart = 0;
+        for (const gs of graphemeSegmenter.segment(segText)) {
+          const grapheme = gs.segment;
+          if (unitText.length === 0) {
+            unitText = grapheme;
+            unitStart = gs.index;
+            continue;
+          }
+          if (kinsokuEnd.has(unitText) || kinsokuStart.has(grapheme) || leftStickyPunctuation.has(grapheme) || engineProfile.carryCJKAfterClosingQuote && isCJK(grapheme) && endsWithClosingQuote(unitText)) {
+            unitText += grapheme;
+            continue;
+          }
+          const unitMetrics = getSegmentMetrics(unitText, cache);
+          const w2 = getCorrectedSegmentWidth(unitText, unitMetrics, emojiCorrection);
+          pushMeasuredSegment(unitText, w2, w2, w2, "text", segStart + unitStart, null, null);
+          unitText = grapheme;
+          unitStart = gs.index;
+        }
+        if (unitText.length > 0) {
+          const unitMetrics = getSegmentMetrics(unitText, cache);
+          const w2 = getCorrectedSegmentWidth(unitText, unitMetrics, emojiCorrection);
+          pushMeasuredSegment(unitText, w2, w2, w2, "text", segStart + unitStart, null, null);
+        }
+        preparedEndByAnalysisIndex[mi] = widths.length;
+        continue;
+      }
+      const w = getCorrectedSegmentWidth(segText, segMetrics, emojiCorrection);
+      const lineEndFitAdvance = segKind === "space" || segKind === "preserved-space" || segKind === "zero-width-break" ? 0 : w;
+      const lineEndPaintAdvance = segKind === "space" || segKind === "zero-width-break" ? 0 : w;
+      if (segWordLike && segText.length > 1) {
+        const graphemeWidths = getSegmentGraphemeWidths(segText, segMetrics, cache, emojiCorrection);
+        const graphemePrefixWidths = engineProfile.preferPrefixWidthsForBreakableRuns ? getSegmentGraphemePrefixWidths(segText, segMetrics, cache, emojiCorrection) : null;
+        pushMeasuredSegment(
+          segText,
+          w,
+          lineEndFitAdvance,
+          lineEndPaintAdvance,
+          segKind,
+          segStart,
+          graphemeWidths,
+          graphemePrefixWidths
+        );
+      } else {
+        pushMeasuredSegment(
+          segText,
+          w,
+          lineEndFitAdvance,
+          lineEndPaintAdvance,
+          segKind,
+          segStart,
+          null,
+          null
+        );
+      }
+      preparedEndByAnalysisIndex[mi] = widths.length;
+    }
+    const chunks = mapAnalysisChunksToPreparedChunks(analysis.chunks, preparedStartByAnalysisIndex, preparedEndByAnalysisIndex);
+    const segLevels = segStarts === null ? null : computeSegmentLevels(analysis.normalized, segStarts);
+    if (segments !== null) {
+      return {
+        widths,
+        lineEndFitAdvances,
+        lineEndPaintAdvances,
+        kinds,
+        simpleLineWalkFastPath,
+        segLevels,
+        breakableWidths,
+        breakablePrefixWidths,
+        discretionaryHyphenWidth,
+        tabStopAdvance,
+        chunks,
+        segments
+      };
+    }
+    return {
+      widths,
+      lineEndFitAdvances,
+      lineEndPaintAdvances,
+      kinds,
+      simpleLineWalkFastPath,
+      segLevels,
+      breakableWidths,
+      breakablePrefixWidths,
+      discretionaryHyphenWidth,
+      tabStopAdvance,
+      chunks
+    };
+  }
+  function mapAnalysisChunksToPreparedChunks(chunks, preparedStartByAnalysisIndex, preparedEndByAnalysisIndex) {
+    const preparedChunks = [];
+    for (let i = 0; i < chunks.length; i++) {
+      const chunk = chunks[i];
+      const startSegmentIndex = chunk.startSegmentIndex < preparedStartByAnalysisIndex.length ? preparedStartByAnalysisIndex[chunk.startSegmentIndex] : preparedEndByAnalysisIndex[preparedEndByAnalysisIndex.length - 1] ?? 0;
+      const endSegmentIndex = chunk.endSegmentIndex < preparedStartByAnalysisIndex.length ? preparedStartByAnalysisIndex[chunk.endSegmentIndex] : preparedEndByAnalysisIndex[preparedEndByAnalysisIndex.length - 1] ?? 0;
+      const consumedEndSegmentIndex = chunk.consumedEndSegmentIndex < preparedStartByAnalysisIndex.length ? preparedStartByAnalysisIndex[chunk.consumedEndSegmentIndex] : preparedEndByAnalysisIndex[preparedEndByAnalysisIndex.length - 1] ?? 0;
+      preparedChunks.push({
+        startSegmentIndex,
+        endSegmentIndex,
+        consumedEndSegmentIndex
+      });
+    }
+    return preparedChunks;
+  }
+  function prepareInternal(text, font, includeSegments, options) {
+    const analysis = analyzeText(text, getEngineProfile(), options?.whiteSpace);
+    return measureAnalysis(analysis, font, includeSegments);
+  }
+  function profilePrepare(text, font, options) {
+    const t0 = performance.now();
+    const analysis = analyzeText(text, getEngineProfile(), options?.whiteSpace);
+    const t1 = performance.now();
+    const prepared = measureAnalysis(analysis, font, false);
+    const t2 = performance.now();
+    let breakableSegments = 0;
+    for (const widths of prepared.breakableWidths) {
+      if (widths !== null) breakableSegments++;
+    }
+    return {
+      analysisMs: t1 - t0,
+      measureMs: t2 - t1,
+      totalMs: t2 - t0,
+      analysisSegments: analysis.len,
+      preparedSegments: prepared.widths.length,
+      breakableSegments
+    };
+  }
+  function prepare(text, font, options) {
+    return prepareInternal(text, font, false, options);
+  }
+  function prepareWithSegments(text, font, options) {
+    return prepareInternal(text, font, true, options);
+  }
+  function getInternalPrepared(prepared) {
+    return prepared;
+  }
+  function layout(prepared, maxWidth, lineHeight) {
+    const lineCount = countPreparedLines(getInternalPrepared(prepared), maxWidth);
+    return { lineCount, height: lineCount * lineHeight };
+  }
+  function getSegmentGraphemes(segmentIndex, segments, cache) {
+    let graphemes = cache.get(segmentIndex);
+    if (graphemes !== void 0) return graphemes;
+    graphemes = [];
+    const graphemeSegmenter = getSharedGraphemeSegmenter2();
+    for (const gs of graphemeSegmenter.segment(segments[segmentIndex])) {
+      graphemes.push(gs.segment);
+    }
+    cache.set(segmentIndex, graphemes);
+    return graphemes;
+  }
+  function getLineTextCache(prepared) {
+    let cache = sharedLineTextCaches.get(prepared);
+    if (cache !== void 0) return cache;
+    cache = /* @__PURE__ */ new Map();
+    sharedLineTextCaches.set(prepared, cache);
+    return cache;
+  }
+  function lineHasDiscretionaryHyphen(kinds, startSegmentIndex, startGraphemeIndex, endSegmentIndex) {
+    return endSegmentIndex > 0 && kinds[endSegmentIndex - 1] === "soft-hyphen" && !(startSegmentIndex === endSegmentIndex && startGraphemeIndex > 0);
+  }
+  function buildLineTextFromRange(segments, kinds, cache, startSegmentIndex, startGraphemeIndex, endSegmentIndex, endGraphemeIndex) {
+    let text = "";
+    const endsWithDiscretionaryHyphen = lineHasDiscretionaryHyphen(
+      kinds,
+      startSegmentIndex,
+      startGraphemeIndex,
+      endSegmentIndex
+    );
+    for (let i = startSegmentIndex; i < endSegmentIndex; i++) {
+      if (kinds[i] === "soft-hyphen" || kinds[i] === "hard-break") continue;
+      if (i === startSegmentIndex && startGraphemeIndex > 0) {
+        text += getSegmentGraphemes(i, segments, cache).slice(startGraphemeIndex).join("");
+      } else {
+        text += segments[i];
+      }
+    }
+    if (endGraphemeIndex > 0) {
+      if (endsWithDiscretionaryHyphen) text += "-";
+      text += getSegmentGraphemes(endSegmentIndex, segments, cache).slice(
+        startSegmentIndex === endSegmentIndex ? startGraphemeIndex : 0,
+        endGraphemeIndex
+      ).join("");
+    } else if (endsWithDiscretionaryHyphen) {
+      text += "-";
+    }
+    return text;
+  }
+  function createLayoutLine(prepared, cache, width, startSegmentIndex, startGraphemeIndex, endSegmentIndex, endGraphemeIndex) {
+    return {
+      text: buildLineTextFromRange(
+        prepared.segments,
+        prepared.kinds,
+        cache,
+        startSegmentIndex,
+        startGraphemeIndex,
+        endSegmentIndex,
+        endGraphemeIndex
+      ),
+      width,
+      start: {
+        segmentIndex: startSegmentIndex,
+        graphemeIndex: startGraphemeIndex
+      },
+      end: {
+        segmentIndex: endSegmentIndex,
+        graphemeIndex: endGraphemeIndex
+      }
+    };
+  }
+  function materializeLayoutLine(prepared, cache, line) {
+    return createLayoutLine(
+      prepared,
+      cache,
+      line.width,
+      line.startSegmentIndex,
+      line.startGraphemeIndex,
+      line.endSegmentIndex,
+      line.endGraphemeIndex
+    );
+  }
+  function toLayoutLineRange(line) {
+    return {
+      width: line.width,
+      start: {
+        segmentIndex: line.startSegmentIndex,
+        graphemeIndex: line.startGraphemeIndex
+      },
+      end: {
+        segmentIndex: line.endSegmentIndex,
+        graphemeIndex: line.endGraphemeIndex
+      }
+    };
+  }
+  function stepLineRange(prepared, start, maxWidth) {
+    const line = layoutNextLineRange(prepared, start, maxWidth);
+    if (line === null) return null;
+    return toLayoutLineRange(line);
+  }
+  function materializeLine(prepared, line) {
+    return createLayoutLine(
+      prepared,
+      getLineTextCache(prepared),
+      line.width,
+      line.start.segmentIndex,
+      line.start.graphemeIndex,
+      line.end.segmentIndex,
+      line.end.graphemeIndex
+    );
+  }
+  function walkLineRanges(prepared, maxWidth, onLine) {
+    if (prepared.widths.length === 0) return 0;
+    return walkPreparedLines(getInternalPrepared(prepared), maxWidth, (line) => {
+      onLine(toLayoutLineRange(line));
+    });
+  }
+  function layoutNextLine(prepared, start, maxWidth) {
+    const line = stepLineRange(prepared, start, maxWidth);
+    if (line === null) return null;
+    return materializeLine(prepared, line);
+  }
+  function layoutWithLines(prepared, maxWidth, lineHeight) {
+    const lines = [];
+    if (prepared.widths.length === 0) return { lineCount: 0, height: 0, lines };
+    const graphemeCache = getLineTextCache(prepared);
+    const lineCount = walkPreparedLines(getInternalPrepared(prepared), maxWidth, (line) => {
+      lines.push(materializeLayoutLine(prepared, graphemeCache, line));
+    });
+    return { lineCount, height: lineCount * lineHeight, lines };
+  }
+  function clearCache() {
+    clearAnalysisCaches();
+    sharedGraphemeSegmenter2 = null;
+    sharedLineTextCaches = /* @__PURE__ */ new WeakMap();
+    clearMeasurementCaches();
+  }
+  function setLocale(locale) {
+    setAnalysisLocale(locale);
+    clearCache();
+  }
+  return __toCommonJS(layout_exports);
+})();
+
+// === END PRETEXT ===
+
+// ============================================================
+// GLOBALS
+// ============================================================
+var REPULSE_RADIUS=200,REPULSE_STRENGTH=120;
+var WANDERER_REPULSE_RADIUS=280,WANDERER_REPULSE_STRENGTH=100;
+var mouseX=window.innerWidth/2,mouseY=window.innerHeight/2;
+var smoothMX=mouseX,smoothMY=mouseY;
+var world=document.getElementById('world');
+var nc=document.getElementById('nebula'),ctx=nc.getContext('2d'),W,H;
+var logoC=document.getElementById('logo-cursor'),lx=logoC.getContext('2d');
+function resize(){W=nc.width=window.innerWidth;H=nc.height=window.innerHeight;}
+resize();
+
+var TITLE_TEXT="MSA: Memory Sparse Attention for Efficient End-to-End Memory Model Scaling to 100M Tokens";
+var SUBTITLE_TEXT="Yu Chen \u00b7 Runkai Chen \u00b7 Sheng Yi \u00b7 Xinda Zhao \u00b7 Xiaohong Li \u00b7 Jianjin Zhang \u2014 Evermind \u00b7 Shanda Group \u00b7 Peking University \u2014 NeurIPS 2026";
+var BODY_FULL="Long-term memory is a cornerstone of human intelligence. Enabling AI to process lifetime-scale information, reaching hundreds of millions of tokens, remains a long-standing pursuit in the field. Due to the constraints of full-attention architectures, the effective context length of large language models is typically limited to 1M tokens. Existing explorations, such as hybrid linear attention, fixed-size memory states, and external storage methods like RAG or agent systems, attempt to extend this limit. However, these approaches often suffer from severe precision degradation and rapidly increasing latency as context length grows. These bottlenecks impede complex scenarios like large-corpus summarization, Digital Twins with stable personas, and long-history agent reasoning. Research in cognitive science estimates the functional information capacity of human memory to be on the order of 10\u2079 bits. Assuming an effective semantic density of 3\u20135 bits per token, this corresponds to a lifelong capacity of approximately 200\u2013300 million tokens. To truly bridge the gap toward human-scale memory, models must effectively process contexts extending into the hundreds of millions of tokens.\n\nWe present Memory Sparse Attention (MSA), an end-to-end trainable, efficient, and massively scalable memory model framework. Through core innovations including scalable sparse attention architecture and document-wise RoPE, MSA achieves linear complexity in both training and inference while maintaining exceptional precision stability, exhibiting less than 9% degradation when scaling from 16K to 100M tokens. KV cache compression, combined with Memory Parallel during inference, enables 100M tokens inference on 2\u00d7A800 GPUs. MSA significantly surpasses frontier language models, state-of-the-art RAG systems, and leading memory agents in long-context benchmarks. MSA integrates top-k selection with sparse attention, achieving strong scalability while remaining differentiable. This design enables end-to-end training, yet allows the documents to be discarded at inference time, thereby providing robust extrapolation capability.\n\nOverall, existing approaches remain constrained by two fundamental limitations: limited scalability of high-fidelity memory \u2014 methods that deliver strong precision are bound by fixed context or state capacity, while methods that scale in capacity struggle to ensure reliable effectiveness; and lack of end-to-end trainability \u2014 no current paradigm offers a fully differentiable, jointly optimized memory pipeline that simultaneously preserves architectural compatibility, high precision, and robustness against catastrophic forgetting across all scales. By leveraging KV cache sparsification, MSA achieves near-linear time complexity and supports inference over 100M tokens through optimized implementation. Furthermore, we introduce a global and document-wise Rotary Positional Embedding (RoPE) mixed strategy to extend the context window. This design allows MSA to be trained efficiently on 64K contexts while effectively extrapolating to 100M tokens, significantly reducing training overhead. Experimental results demonstrate that MSA achieves state-of-the-art performance on long-text Question Answering tasks, outperforming baseline models with identical backbones and surpassing advanced RAG systems on most benchmarks. Additionally, MSA achieves SOTA results on the Needle-In-A-Haystack test, exhibiting superior robustness against context degradation.";
+var KEYWORDS=[
+  {text:"Memory Sparse Attention",color:"#ffbb44"},{text:"100M Tokens",color:"#ff8844"},
+  {text:"Linear Complexity",color:"#44bbff"},{text:"KV Cache Compression",color:"#88dd55"},
+  {text:"Sparse Routing",color:"#dd77ff"},{text:"End-to-End Trainable",color:"#ff6688"},
+  {text:"Document-wise RoPE",color:"#55ddcc"}
+];
+
+// ============================================================
+// NOISE
+// ============================================================
+var nP=[];(function(){for(var i=0;i<512;i++)nP[i]=Math.floor(Math.random()*256)})();
+function fade(t){return t*t*t*(t*(t*6-15)+10)}
+function lerp(a,b,t){return a+t*(b-a)}
+function grad2(h,x,y){var v=h&3;return((v&1)?-x:x)+((v&2)?-y:y)}
+function n2(x,y){
+  var xi=Math.floor(x)&255,yi=Math.floor(y)&255,xf=x-Math.floor(x),yf=y-Math.floor(y);
+  var u=fade(xf),v=fade(yf);
+  return lerp(lerp(grad2(nP[nP[xi]+yi],xf,yf),grad2(nP[nP[xi+1]+yi],xf-1,yf),u),
+              lerp(grad2(nP[nP[xi]+yi+1],xf,yf-1),grad2(nP[nP[xi+1]+yi+1],xf-1,yf-1),u),v);
+}
+function fbm(x,y,o){var v=0,a=1,f=1,m=0;for(var i=0;i<o;i++){v+=n2(x*f,y*f)*a;m+=a;a*=.5;f*=2.1}return v/m}
+
+// ============================================================
+// BACKGROUND — noise nebula + filaments + planets + stars
+// ============================================================
+var baseImg=null;
+function paintBase(){
+  var sc=5,sw=Math.ceil(W/sc),sh=Math.ceil(H/sc);
+  var sm=document.createElement('canvas');sm.width=sw;sm.height=sh;
+  var sg=sm.getContext('2d'),id=sg.createImageData(sw,sh),d=id.data;
+  var sx=5.0/sw,sy=5.0/sh;
+  for(var py=0;py<sh;py++){for(var px=0;px<sw;px++){
+    var nx=px*sx,ny=py*sy;
+    var n1=fbm(nx,ny,7)*.5+.5,n2v=fbm(nx+5.3,ny+1.3,7)*.5+.5;
+    var n3=fbm(nx+9.7,ny+6.7,6)*.5+.5,n4=fbm(nx+2.1,ny+8.2,6)*.5+.5;
+    var turb=Math.abs(fbm(nx*2.5,ny*2.5,5));
+    var fx=px/sw,fy=py/sh;
+    var m1=Math.pow(Math.max(0,1-Math.sqrt(Math.pow(fx-.15,2)+Math.pow(fy-.25,2))*1.6),1.5);
+    var m2=Math.pow(Math.max(0,1-Math.sqrt(Math.pow(fx-.82,2)+Math.pow(fy-.30,2))*1.5),1.5);
+    var m3=Math.pow(Math.max(0,1-Math.sqrt(Math.pow(fx-.50,2)+Math.pow(fy-.82,2))*1.4),1.5);
+    var m4=Math.pow(Math.max(0,1-Math.sqrt(Math.pow(fx-.85,2)+Math.pow(fy-.62,2))*1.8),1.5);
+    var m5=Math.pow(Math.max(0,1-Math.sqrt(Math.pow(fx-.38,2)+Math.pow(fy-.42,2))*1.6),1.5);
+    var m6=Math.pow(Math.max(0,1-Math.sqrt(Math.pow(fx-.65,2)+Math.pow(fy-.18,2))*1.5),1.5);
+    var m7=Math.pow(Math.max(0,1-Math.sqrt(Math.pow(fx-.28,2)+Math.pow(fy-.65,2))*1.7),1.5);
+    var n5=fbm(nx+4.5,ny+3.1,5)*.5+.5;
+    var tb=0.80+turb*0.65;
+    var r=(n1*m1*200+n3*m3*240+n4*m4*260+m5*110+m6*160+n5*m7*80+n3*50+18)*tb;
+    var g=(n2v*m2*220+n1*m1*35+n4*m4*155+m5*195+m6*50+n5*m7*140+n2v*25+12)*tb;
+    var b=(n1*m1*270+n2v*m2*260+n3*m3*100+m5*270+m6*220+n5*m7*200+n1*60+35)*tb;
+    var cx2=fx-.5,cy2=fy-.5,vig=Math.max(0,1-Math.sqrt(cx2*cx2+cy2*cy2)*1.15);
+    var br=vig*(0.70+n1*0.22);r*=br;g*=br;b*=br;
+    var idx=(py*sw+px)*4;
+    d[idx]=Math.min(255,r);d[idx+1]=Math.min(255,g);d[idx+2]=Math.min(255,b);d[idx+3]=255;
+  }}
+  sg.putImageData(id,0,0);
+  var c=document.createElement('canvas');c.width=W;c.height=H;
+  var g2=c.getContext('2d');
+  g2.imageSmoothingEnabled=true;g2.imageSmoothingQuality='high';
+  g2.drawImage(sm,0,0,W,H);
+  g2.globalCompositeOperation='screen';
+  var wisps=[
+    {x1:.05,y1:.15,x2:.40,y2:.32,cx:.20,cy:.05,r:130,g:50,b:220,w:120},
+    {x1:.58,y1:.12,x2:.95,y2:.38,cx:.78,cy:.02,r:35,g:160,b:190,w:100},
+    {x1:.25,y1:.58,x2:.72,y2:.88,cx:.45,cy:.98,r:200,g:50,b:120,w:110},
+    {x1:.02,y1:.50,x2:.30,y2:.78,cx:-.05,cy:.68,r:50,g:120,b:210,w:90},
+    {x1:.68,y1:.48,x2:.98,y2:.70,cx:.95,cy:.42,r:210,g:150,b:45,w:80},
+    {x1:.35,y1:.05,x2:.65,y2:.25,cx:.50,cy:-.05,r:160,g:40,b:180,w:95},
+    {x1:.10,y1:.35,x2:.50,y2:.55,cx:.25,cy:.50,r:80,g:30,b:180,w:100},
+    {x1:.40,y1:.10,x2:.85,y2:.50,cx:.65,cy:-.08,r:100,g:60,b:255,w:130},
+    {x1:.15,y1:.70,x2:.55,y2:.95,cx:.30,cy:1.05,r:180,g:30,b:160,w:105},
+    {x1:.60,y1:.60,x2:.95,y2:.85,cx:1.05,cy:.75,r:60,g:100,b:230,w:95},
+    {x1:.00,y1:.20,x2:.25,y2:.45,cx:-.08,cy:.30,r:170,g:80,b:200,w:85},
+    {x1:.45,y1:.35,x2:.75,y2:.60,cx:.60,cy:.55,r:120,g:160,b:60,w:90},
+  ];
+  wisps.forEach(function(f){
+    for(var layer=0;layer<3;layer++){
+      var alpha=[.04,.08,.02][layer];
+      var lw=[f.w*1.8,f.w*.8,f.w*2.8][layer];
+      g2.strokeStyle='rgba('+f.r+','+f.g+','+f.b+','+alpha+')';
+      g2.lineWidth=lw;g2.lineCap='round';
+      g2.beginPath();g2.moveTo(f.x1*W,f.y1*H);
+      g2.quadraticCurveTo(f.cx*W,f.cy*H,f.x2*W,f.y2*H);g2.stroke();
+    }
+  });
+  g2.globalCompositeOperation='source-over';
+  var planets=[
+    {x:.10,y:.13,r:20,h:275,s:65,l:32},{x:.90,y:.74,r:28,h:25,s:75,l:28},
+    {x:.74,y:.10,r:15,h:195,s:60,l:26},{x:.22,y:.84,r:22,h:335,s:55,l:30},
+    {x:.55,y:.92,r:12,h:220,s:50,l:35},{x:.92,y:.20,r:10,h:50,s:65,l:30},
+    {x:.05,y:.55,r:16,h:310,s:45,l:28},{x:.78,y:.45,r:8,h:160,s:55,l:32},
+    {x:.35,y:.05,r:11,h:240,s:55,l:34},{x:.62,y:.68,r:18,h:15,s:70,l:26},
+    {x:.88,y:.42,r:7,h:130,s:50,l:30},{x:.15,y:.68,r:14,h:290,s:60,l:28},
+    {x:.48,y:.38,r:6,h:180,s:45,l:35},{x:.82,y:.88,r:9,h:350,s:60,l:30},
+  ];
+  planets.forEach(function(p,pi){
+    var px2=p.x*W,py2=p.y*H,rr=p.r;
+    // Outer mysterious glow — larger, more diffuse
+    var ag=g2.createRadialGradient(px2,py2,rr*.5,px2,py2,rr*4.5);
+    ag.addColorStop(0,'hsla('+p.h+','+p.s+'%,'+(p.l+10)+'%,.12)');
+    ag.addColorStop(.3,'hsla('+p.h+','+(p.s+10)+'%,'+(p.l+5)+'%,.06)');
+    ag.addColorStop(.7,'hsla('+p.h+','+p.s+'%,'+p.l+'%,.02)');
+    ag.addColorStop(1,'hsla('+p.h+','+p.s+'%,'+p.l+'%,0)');
+    g2.fillStyle=ag;g2.beginPath();g2.arc(px2,py2,rr*4.5,0,Math.PI*2);g2.fill();
+    // Planet body — off-center light source for 3D look
+    var lx2=px2-rr*.35,ly2=py2-rr*.35;
+    var bg2=g2.createRadialGradient(lx2,ly2,rr*.05,px2+rr*.15,py2+rr*.15,rr*1.05);
+    bg2.addColorStop(0,'hsla('+p.h+','+(p.s+10)+'%,'+(p.l+30)+'%,.95)');
+    bg2.addColorStop(.25,'hsla('+p.h+','+(p.s+5)+'%,'+(p.l+15)+'%,.92)');
+    bg2.addColorStop(.55,'hsla('+p.h+','+p.s+'%,'+p.l+'%,.88)');
+    bg2.addColorStop(.8,'hsla('+p.h+','+(p.s-5)+'%,'+(p.l-10)+'%,.82)');
+    bg2.addColorStop(1,'hsla('+p.h+','+(p.s-10)+'%,'+(p.l-18)+'%,.6)');
+    g2.fillStyle=bg2;g2.beginPath();g2.arc(px2,py2,rr,0,Math.PI*2);g2.fill();
+    // Surface texture via noise-based spots
+    g2.save();g2.globalCompositeOperation='overlay';
+    for(var ns=0;ns<Math.ceil(rr*1.5);ns++){
+      var na=Math.random()*Math.PI*2,nd=Math.random()*rr*.85;
+      var nx2=px2+Math.cos(na)*nd,ny2=py2+Math.sin(na)*nd;
+      var nsr=.5+Math.random()*rr*.15;
+      var nsa=.08+Math.random()*.12;
+      var hShift=(Math.random()-.5)*30;
+      g2.fillStyle='hsla('+((p.h+hShift+360)%360)+','+(p.s-10)+'%,'+(p.l+10*(Math.random()-.5))+'%,'+nsa+')';
+      g2.beginPath();g2.arc(nx2,ny2,nsr,0,Math.PI*2);g2.fill();
+    }
+    g2.restore();
+    // Terminator shadow — crescent darkness on one side
+    var sg3=g2.createRadialGradient(px2+rr*.5,py2+rr*.4,rr*.1,px2+rr*.2,py2+rr*.2,rr*1.1);
+    sg3.addColorStop(0,'rgba(0,0,0,.55)');sg3.addColorStop(.5,'rgba(0,0,0,.2)');sg3.addColorStop(1,'rgba(0,0,0,0)');
+    g2.fillStyle=sg3;g2.beginPath();g2.arc(px2,py2,rr,0,Math.PI*2);g2.fill();
+    // Atmosphere rim glow
+    g2.save();g2.globalCompositeOperation='screen';
+    var rimG=g2.createRadialGradient(px2,py2,rr*.75,px2,py2,rr*1.25);
+    rimG.addColorStop(0,'hsla('+((p.h+30)%360)+','+(p.s+20)+'%,'+(p.l+35)+'%,0)');
+    rimG.addColorStop(.7,'hsla('+((p.h+20)%360)+','+(p.s+15)+'%,'+(p.l+30)+'%,.12)');
+    rimG.addColorStop(.9,'hsla('+((p.h+10)%360)+','+(p.s+10)+'%,'+(p.l+20)+'%,.18)');
+    rimG.addColorStop(1,'hsla('+p.h+','+p.s+'%,'+p.l+'%,0)');
+    g2.fillStyle=rimG;g2.beginPath();g2.arc(px2,py2,rr*1.25,0,Math.PI*2);g2.fill();
+    g2.restore();
+    // Rings on some planets (every 3rd)
+    if(pi%3===1&&rr>10){
+      g2.save();g2.globalAlpha=.25;
+      g2.translate(px2,py2);g2.scale(1,.35);
+      g2.strokeStyle='hsla('+((p.h+40)%360)+','+(p.s+10)+'%,'+(p.l+20)+'%,.5)';
+      g2.lineWidth=1.5;
+      g2.beginPath();g2.arc(0,0,rr*1.6,0,Math.PI*2);g2.stroke();
+      g2.strokeStyle='hsla('+((p.h+60)%360)+','+(p.s)+'%,'+(p.l+15)+'%,.3)';
+      g2.lineWidth=2.5;
+      g2.beginPath();g2.arc(0,0,rr*1.9,0,Math.PI*2);g2.stroke();
+      g2.restore();
+    }
+  });
+  for(var i=0;i<350;i++){
+    var sx2=Math.random()*W,sy2=Math.random()*H;
+    var sr=.2+Math.random()*1.4;
+    var sa=.2+Math.random()*.8;
+    g2.fillStyle='rgba(220,225,255,'+sa+')';
+    g2.beginPath();g2.arc(sx2,sy2,sr,0,Math.PI*2);g2.fill();
+    if(sr>.8){
+      var sg2=g2.createRadialGradient(sx2,sy2,0,sx2,sy2,sr*5);
+      sg2.addColorStop(0,'rgba(200,210,255,.15)');sg2.addColorStop(1,'rgba(200,210,255,0)');
+      g2.fillStyle=sg2;g2.beginPath();g2.arc(sx2,sy2,sr*5,0,Math.PI*2);g2.fill();
+    }
+  }
+  var glows=[
+    {x:.15,y:.22,r:.42,cr:150,cg:50,cb:230,a:.22},
+    {x:.82,y:.28,r:.35,cr:40,cg:180,cb:200,a:.18},
+    {x:.48,y:.80,r:.45,cr:230,cg:70,cb:140,a:.20},
+    {x:.50,y:.42,r:.25,cr:200,cg:110,cb:255,a:.18},
+    {x:.85,y:.60,r:.30,cr:240,cg:170,cb:50,a:.15},
+    {x:.25,y:.55,r:.35,cr:80,cg:50,cb:200,a:.14},
+    {x:.70,y:.15,r:.28,cr:180,cg:100,cb:220,a:.13},
+    {x:.10,y:.80,r:.32,cr:100,cg:180,cb:160,a:.12},
+    {x:.60,y:.50,r:.22,cr:220,cg:60,cb:180,a:.11},
+  ];
+  glows.forEach(function(p){
+    var gd=g2.createRadialGradient(p.x*W,p.y*H,0,p.x*W,p.y*H,p.r*W);
+    gd.addColorStop(0,'rgba('+p.cr+','+p.cg+','+p.cb+','+p.a+')');
+    gd.addColorStop(.4,'rgba('+p.cr+','+p.cg+','+p.cb+','+(p.a*.45)+')');
+    gd.addColorStop(1,'rgba('+p.cr+','+p.cg+','+p.cb+',0)');
+    g2.fillStyle=gd;g2.fillRect(0,0,W,H);
+  });
+  var vig=g2.createRadialGradient(W/2,H/2,W*.1,W/2,H/2,W*.75);
+  vig.addColorStop(0,'rgba(0,0,0,0)');vig.addColorStop(1,'rgba(0,0,0,.3)');
+  g2.fillStyle=vig;g2.fillRect(0,0,W,H);
+  baseImg=c;
+}
+paintBase();
+
+// ============================================================
+// ANIMATED CLOUDS
+// ============================================================
+var clouds=[];
+function initClouds(){
+  clouds=[];
+  var defs=[
+    {cx:.20,cy:.30,rx:.32,ry:.16,cr:140,cg:40,cb:210,a:.12,spd:.003,dft:.05,par:.04},
+    {cx:.75,cy:.40,rx:.28,ry:.14,cr:30,cg:160,cb:160,a:.09,spd:.002,dft:.04,par:.04},
+    {cx:.45,cy:.80,rx:.35,ry:.15,cr:200,cg:50,cb:100,a:.09,spd:.003,dft:.04,par:.04},
+    {cx:.10,cy:.60,rx:.26,ry:.13,cr:40,cg:80,cb:200,a:.08,spd:.002,dft:.03,par:.04},
+    {cx:.30,cy:.25,rx:.16,ry:.09,cr:220,cg:90,cb:255,a:.15,spd:.005,dft:.06,par:.09},
+    {cx:.70,cy:.50,rx:.14,ry:.07,cr:50,cg:220,cb:170,a:.13,spd:.004,dft:.05,par:.09},
+    {cx:.20,cy:.72,rx:.15,ry:.08,cr:255,cg:70,cb:90,a:.12,spd:.005,dft:.05,par:.09},
+    {cx:.85,cy:.55,rx:.12,ry:.06,cr:255,cg:190,cb:50,a:.11,spd:.004,dft:.04,par:.09},
+    {cx:.55,cy:.20,rx:.22,ry:.11,cr:100,cg:50,cb:240,a:.10,spd:.003,dft:.05,par:.05},
+    {cx:.40,cy:.55,rx:.18,ry:.10,cr:180,cg:30,cb:160,a:.11,spd:.004,dft:.04,par:.06},
+    {cx:.88,cy:.25,rx:.14,ry:.08,cr:60,cg:180,cb:220,a:.10,spd:.003,dft:.05,par:.07},
+    {cx:.15,cy:.45,rx:.20,ry:.10,cr:200,cg:100,cb:180,a:.09,spd:.004,dft:.04,par:.05},
+    {cx:.60,cy:.70,rx:.16,ry:.09,cr:255,cg:120,cb:60,a:.10,spd:.005,dft:.05,par:.08},
+    {cx:.35,cy:.90,rx:.24,ry:.12,cr:80,cg:60,cb:220,a:.08,spd:.003,dft:.03,par:.04},
+  ];
+  defs.forEach(function(d){
+    clouds.push({baseX:d.cx*W,baseY:d.cy*H,rx:d.rx*W,ry:d.ry*H,
+      r:d.cr,g:d.cg,b:d.cb,a:d.a,par:d.par,
+      ph:Math.random()*6.28,phY:Math.random()*6.28,spd:d.spd,spdY:d.spd*.7,dft:d.dft});
+  });
+}
+initClouds();
+
+// ============================================================
+// WANDERER
+// ============================================================
+var wanderer={x:W*.5,y:H*.5,tx:W*.3,ty:H*.4,vx:0,vy:0,nt:0,hue:260,trail:[]};
+var TRAIL_MAX=180;
+function pickT(){wanderer.tx=W*.1+Math.random()*W*.8;wanderer.ty=H*.1+Math.random()*H*.8;wanderer.nt=performance.now()+3000+Math.random()*5000;}
+pickT();
+
+// ============================================================
+// CLICK BURST
+// ============================================================
+var clickBursts=[];
+function spawnBurst(x,y){
+  var hue=Math.random()*360;
+  var pts=[];
+  for(var i=0;i<24;i++){
+    var a=Math.PI*2*i/24;
+    var sp=2.5+Math.random()*3;
+    pts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:45,max:45,
+      hue:(hue+i*22)%360,sz:2+Math.random()*2.5});
+  }
+  clickBursts.push({pts:pts,age:0,cx:x,cy:y,hue:hue});
+}
+
+// ============================================================
+// LOGO — Evermind ∞
+// ============================================================
+function drawLogo(){
+  var cw=280,ch=168;lx.clearRect(0,0,cw,ch);
+  var t=time,hShift=(t*20)%360;
+  var CX=140,CY=84;
+  lx.lineCap='round';
+  var numL=10;
+  for(var i=0;i<numL;i++){
+    var frac=i/(numL-1);
+    var hSize=58-frac*22;var vSize=52-frac*38;
+    var anim=t*0.6+i*0.6;var pulse=1+Math.sin(anim)*0.06;
+    var hs=hSize*pulse,vs=vSize*pulse;
+    var hue;
+    if(frac<0.5){hue=280-frac*2*110+hShift;}else{hue=170-(frac-0.5)*2*120+hShift;}
+    hue=((hue%360)+360)%360;
+    var pts=[];var steps=90;
+    for(var s=0;s<=steps;s++){var u=s/steps*Math.PI*2;var sinU=Math.sin(u),cosU=Math.cos(u);var denom=1+sinU*sinU;pts.push({x:CX+hs*cosU/denom,y:CY+vs*sinU*cosU/denom});}
+    var alpha=0.4+Math.sin(anim)*.25;var lw=0.7+(1-frac)*2.0;
+    lx.strokeStyle='hsla('+hue+',75%,55%,'+(alpha*.28)+')';lx.lineWidth=lw+3;
+    lx.beginPath();lx.moveTo(pts[0].x,pts[0].y);for(var s=1;s<pts.length;s++){var pv=pts[s-1],cu=pts[s];lx.quadraticCurveTo(pv.x,pv.y,(pv.x+cu.x)/2,(pv.y+cu.y)/2);}lx.closePath();lx.stroke();
+    lx.strokeStyle='hsla('+hue+',85%,68%,'+alpha+')';lx.lineWidth=lw;
+    lx.beginPath();lx.moveTo(pts[0].x,pts[0].y);for(var s=1;s<pts.length;s++){var pv=pts[s-1],cu=pts[s];lx.quadraticCurveTo(pv.x,pv.y,(pv.x+cu.x)/2,(pv.y+cu.y)/2);}lx.closePath();lx.stroke();
+  }
+  var fX=56,pr=6+Math.sin(time*3)*2;var hL=(280+hShift)%360,hR=(210+hShift)%360;
+  var fg1=lx.createRadialGradient(CX-fX,CY,0,CX-fX,CY,pr*3);fg1.addColorStop(0,'hsla('+hL+',90%,82%,.5)');fg1.addColorStop(.5,'hsla('+hL+',75%,55%,.15)');fg1.addColorStop(1,'hsla('+hL+',60%,40%,0)');lx.fillStyle=fg1;lx.beginPath();lx.arc(CX-fX,CY,pr*3,0,Math.PI*2);lx.fill();
+  var fg2=lx.createRadialGradient(CX+fX,CY,0,CX+fX,CY,pr*3);fg2.addColorStop(0,'hsla('+hR+',90%,82%,.5)');fg2.addColorStop(.5,'hsla('+hR+',75%,55%,.15)');fg2.addColorStop(1,'hsla('+hR+',60%,40%,0)');lx.fillStyle=fg2;lx.beginPath();lx.arc(CX+fX,CY,pr*3,0,Math.PI*2);lx.fill();
+  var hC=(50+hShift)%360;var cg=lx.createRadialGradient(CX,CY,0,CX,CY,14);cg.addColorStop(0,'hsla('+hC+',90%,75%,.35)');cg.addColorStop(1,'hsla('+hC+',70%,50%,0)');lx.fillStyle=cg;lx.beginPath();lx.arc(CX,CY,14,0,Math.PI*2);lx.fill();
+}
+
+// ============================================================
+// PRETEXT REAL-TIME REFLOW SYSTEM
+// Text reflows around cursor & wanderer as circular obstacles
+// Using layoutNextLine + circleIntervalForBand + carveTextLineSlots
+// Same pattern as editorial-engine.ts demo
+// ============================================================
+var TITLE_FONT='bold 26px Georgia, "Times New Roman", serif';
+var TITLE_LH=40;
+var SUB_FONT='12px "Helvetica Neue", Arial, sans-serif';
+var SUB_LH=18;
+var BODY_FONT='14px Georgia, "Times New Roman", serif';
+var BODY_LH=22;
+var KW_FONT='bold 15px "Courier New", monospace';
+var MIN_SLOT_WIDTH=40;
+var CURSOR_OBSTACLE_RADIUS=100;
+var WANDERER_OBSTACLE_RADIUS=120;
+
+// Obstacle geometry from editorial-engine pattern
+function circleIntervalForBand(cx,cy,r,bandTop,bandBottom,hPad,vPad){
+  var top=bandTop-vPad,bottom=bandBottom+vPad;
+  if(top>=cy+r||bottom<=cy-r)return null;
+  var minDy=cy>=top&&cy<=bottom?0:cy<top?top-cy:cy-bottom;
+  if(minDy>=r)return null;
+  var maxDx=Math.sqrt(r*r-minDy*minDy);
+  return{left:cx-maxDx-hPad,right:cx+maxDx+hPad};
+}
+
+function carveTextLineSlots(base,blocked){
+  var slots=[base];
+  for(var bi=0;bi<blocked.length;bi++){
+    var iv=blocked[bi],next=[];
+    for(var si=0;si<slots.length;si++){
+      var sl=slots[si];
+      if(iv.right<=sl.left||iv.left>=sl.right){next.push(sl);continue;}
+      if(iv.left>sl.left)next.push({left:sl.left,right:iv.left});
+      if(iv.right<sl.right)next.push({left:iv.right,right:sl.right});
+    }
+    slots=next;
+  }
+  return slots.filter(function(s){return s.right-s.left>=MIN_SLOT_WIDTH;});
+}
+
+// Prepared text handles (computed once, reused every frame)
+var prepTitle=null,prepSub=null,prepBody=[];
+var staticTitleDone=false,staticTitleEndY=0,staticSubEndY=0;
+
+function initPrepare(){
+  prepTitle=Pretext.prepareWithSegments(TITLE_TEXT,TITLE_FONT);
+  prepSub=Pretext.prepareWithSegments(SUBTITLE_TEXT,SUB_FONT);
+  // Split body into paragraphs
+  prepBody=[];
+  var paras=BODY_FULL.split(/\n\n+/);
+  for(var i=0;i<paras.length;i++){
+    var p=paras[i].replace(/\n/g,' ').trim();
+    if(p)prepBody.push(Pretext.prepareWithSegments(p,BODY_FONT));
+  }
+}
+
+// DOM element pools (reused across frames, like editorial-engine's syncPool)
+var bodyPool=[],titlePool=[],subPool=[];
+function syncPool(pool,count,cls,font,lh){
+  while(pool.length<count){
+    var el=document.createElement('span');
+    el.className=cls;
+    el.style.font=font;
+    el.style.lineHeight=lh+'px';
+    world.appendChild(el);
+    pool.push(el);
+  }
+  for(var i=0;i<pool.length;i++){
+    pool[i].style.display=i<count?'':'none';
+  }
+}
+
+// Layout a text section with circular obstacles, returns positioned lines
+function layoutWithObstacles(prepared,regionX,regionY,regionW,regionH,lineHeight,obstacles){
+  var cursor={segmentIndex:0,graphemeIndex:0};
+  var lineTop=regionY;
+  var lines=[];
+  var textExhausted=false;
+  var maxIter=500;// safety
+  while(lineTop+lineHeight<=regionY+regionH&&!textExhausted&&maxIter-->0){
+    var bandTop=lineTop,bandBottom=lineTop+lineHeight;
+    var blocked=[];
+    for(var oi=0;oi<obstacles.length;oi++){
+      var obs=obstacles[oi];
+      var iv=circleIntervalForBand(obs.cx,obs.cy,obs.r,bandTop,bandBottom,obs.hPad||12,obs.vPad||4);
+      if(iv)blocked.push(iv);
+    }
+    var slots=carveTextLineSlots({left:regionX,right:regionX+regionW},blocked);
+    if(slots.length===0){lineTop+=lineHeight;continue;}
+    // Sort slots left to right, use widest first for single-column
+    slots.sort(function(a,b){return(b.right-b.left)-(a.right-a.left);});
+    var slot=slots[0];
+    var slotWidth=slot.right-slot.left;
+    var line=Pretext.layoutNextLine(prepared,cursor,slotWidth);
+    if(line===null){textExhausted=true;break;}
+    lines.push({x:Math.round(slot.left),y:Math.round(lineTop),text:line.text,width:line.width});
+    cursor=line.end;
+    lineTop+=lineHeight;
+  }
+  return{lines:lines,endY:lineTop};
+}
+
+// Reflow all text with current obstacle positions — called every frame
+function reflowText(){
+  var vw=W,vh=H;
+  var mx3=vw*.07,cw=vw*.86;
+
+  // Build obstacle list: mouse cursor + wanderer + click bursts
+  var obstacles=[];
+  obstacles.push({cx:smoothMX,cy:smoothMY,r:CURSOR_OBSTACLE_RADIUS,hPad:14,vPad:4});
+  obstacles.push({cx:wanderer.x,cy:wanderer.y,r:WANDERER_OBSTACLE_RADIUS,hPad:14,vPad:4});
+  for(var bi=0;bi<clickBursts.length;bi++){
+    var b=clickBursts[bi];if(b.age>30)continue;
+    var dc=Math.max(0,1-b.age/30);
+    obstacles.push({cx:b.cx,cy:b.cy,r:140*dc,hPad:10,vPad:4});
+  }
+
+  // --- TITLE (static, no reflow) ---
+  if(!staticTitleDone){
+    var titleY=vh*.06;
+    var titleResult=Pretext.layoutWithLines(prepTitle,cw,TITLE_LH);
+    syncPool(titlePool,titleResult.lines.length,'word title-word',TITLE_FONT,TITLE_LH);
+    for(var i=0;i<titleResult.lines.length;i++){
+      var el=titlePool[i],ln=titleResult.lines[i];
+      var cx=(cw-ln.width)/2;// center horizontally
+      el.textContent=ln.text;el.style.left=(mx3+cx)+'px';el.style.top=(titleY+i*TITLE_LH)+'px';
+    }
+    staticTitleEndY=titleY+titleResult.lines.length*TITLE_LH;
+
+    // --- SUBTITLE (static, no reflow) ---
+    var subY=staticTitleEndY+8;
+    var subResult=Pretext.layoutWithLines(prepSub,cw,SUB_LH);
+    syncPool(subPool,subResult.lines.length,'word sub-word',SUB_FONT,SUB_LH);
+    for(var i=0;i<subResult.lines.length;i++){
+      var el=subPool[i],ln=subResult.lines[i];
+      var cx2=(cw-ln.width)/2;// center horizontally
+      el.textContent=ln.text;el.style.left=(mx3+cx2)+'px';el.style.top=(subY+i*SUB_LH)+'px';
+      el.style.color='#888877';
+    }
+    staticSubEndY=subY+subResult.lines.length*SUB_LH;
+    staticTitleDone=true;
+  }
+
+  // --- BODY (multiple paragraphs, reflows around obstacles) ---
+  var bodyY=staticSubEndY+16;
+  var allBodyLines=[];
+  var curBodyY=bodyY;
+  for(var pi=0;pi<prepBody.length;pi++){
+    var maxH=vh*2;// allow plenty of room
+    var res=layoutWithObstacles(prepBody[pi],mx3,curBodyY,cw,maxH,BODY_LH,obstacles);
+    for(var j=0;j<res.lines.length;j++)allBodyLines.push(res.lines[j]);
+    curBodyY=res.endY+BODY_LH*0.5;// paragraph gap
+  }
+  syncPool(bodyPool,allBodyLines.length,'word body-word',BODY_FONT,BODY_LH);
+  for(var i=0;i<allBodyLines.length;i++){
+    var el=bodyPool[i],ln=allBodyLines[i];
+    el.textContent=ln.text;el.style.left=ln.x+'px';el.style.top=ln.y+'px';
+    // Depth color: darker as text progresses
+    var t=allBodyLines.length>1?i/(allBodyLines.length-1):0;
+    var bv=Math.round(212-60*t);
+    el.style.color='rgb('+bv+','+Math.round(bv*.95)+','+Math.round(bv*.87)+')';
+  }
+
+  // --- KEYWORDS (static, at bottom) ---
+  return{bodyEndY:curBodyY};
+}
+
+// Keywords — created once, not reflowed, with blur/Z-push repulsion effect
+var kwEls=[],kwPositions=[];
+function initKeywords(){
+  for(var i=0;i<kwEls.length;i++)if(kwEls[i].parentNode)kwEls[i].parentNode.removeChild(kwEls[i]);
+  kwEls=[];kwPositions=[];
+  var vw=W,vh=H,mx3=vw*.07,cw=vw*.86;
+  var kwY=vh*.88,kwSp=cw/(KEYWORDS.length+1);
+  KEYWORDS.forEach(function(kw,i){
+    var el=document.createElement('span');el.className='word kw-word';el.textContent=kw.text;
+    el.style.font=KW_FONT;el.style.color=kw.color;el.style.textShadow='0 0 14px '+kw.color+'55';
+    var bx=mx3+kwSp*(i+.5)-40,by=kwY+(i%2===0?0:22);
+    el.style.left=bx+'px';el.style.top=by+'px';
+    world.appendChild(el);kwEls.push(el);
+    kwPositions.push({x:bx+40,y:by+8});// approximate center
+  });
+}
+
+// Apply Z-push + blur to keywords based on proximity to mouse & wanderer
+function updateKeywordEffects(){
+  var KW_PUSH_RADIUS=220,KW_PUSH_MAX_Z=-180;
+  for(var i=0;i<kwEls.length;i++){
+    var kp=kwPositions[i],el=kwEls[i];
+    if(!kp)continue;
+    // Check distance to mouse
+    var dx=kp.x-smoothMX,dy=kp.y-smoothMY;
+    var dist=Math.sqrt(dx*dx+dy*dy);
+    var pushMouse=dist<KW_PUSH_RADIUS?1-dist/KW_PUSH_RADIUS:0;
+    // Check distance to wanderer
+    var dx2=kp.x-wanderer.x,dy2=kp.y-wanderer.y;
+    var dist2=Math.sqrt(dx2*dx2+dy2*dy2);
+    var pushWanderer=dist2<KW_PUSH_RADIUS?1-dist2/KW_PUSH_RADIUS:0;
+    // Combined push
+    var push=Math.max(pushMouse,pushWanderer);
+    push=push*push;// ease
+    var z=push*KW_PUSH_MAX_Z;
+    var blur=push*4;
+    el.style.transform='translateZ('+z+'px)';
+    el.style.filter=blur>0.1?'blur('+blur.toFixed(1)+'px)':'none';
+    el.style.opacity=Math.max(0.2,1-push*0.6);
+  }
+}
+
+// Floating particles
+function initParticles(){
+  var pColors=['rgba(255,180,60,0.25)','rgba(80,140,255,0.2)','rgba(200,80,255,0.18)',
+    'rgba(60,220,180,0.18)','rgba(255,100,120,0.2)','rgba(160,200,255,0.22)',
+    'rgba(220,160,80,0.2)','rgba(100,180,220,0.18)','rgba(180,60,200,0.16)'];
+  for(var i=0;i<55;i++){
+    var p=document.createElement('div');p.className='particle';
+    var sz=.8+Math.random()*2.8;p.style.width=sz+'px';p.style.height=sz+'px';
+    p.style.background=pColors[i%pColors.length];
+    p.style.left=Math.random()*100+'%';p.style.top=Math.random()*100+'%';
+    world.appendChild(p);p.style.transition='top 12s ease-in-out,left 12s ease-in-out';
+    (function(e){setInterval(function(){e.style.top=(parseFloat(e.style.top)+(Math.random()-.5)*4)+'%';e.style.left=(parseFloat(e.style.left)+(Math.random()-.5)*3)+'%'},10000+Math.random()*4000)})(p);
+  }
+}
+
+// Twinkling star positions (precomputed for perf)
+var twinkleStars=[];
+(function(){for(var i=0;i<60;i++){twinkleStars.push({x:Math.random(),y:Math.random(),r:.4+Math.random()*1.2,ph:Math.random()*6.28,spd:.8+Math.random()*2.5,h:200+Math.random()*60});}})();
+
+// Drifting mist patches
+var mistPatches=[];
+(function(){for(var i=0;i<6;i++){mistPatches.push({x:.1+Math.random()*.8,y:.1+Math.random()*.8,rx:.12+Math.random()*.15,ry:.06+Math.random()*.08,ph:Math.random()*6.28,spd:.0008+Math.random()*.0012,r:Math.floor(100+Math.random()*80),g:Math.floor(60+Math.random()*80),b:Math.floor(150+Math.random()*105),a:.02+Math.random()*.02});}})();
+
+// ============================================================
+// SINGLE ANIMATION LOOP
+// ============================================================
+var time=0;
+function mainLoop(){
+  try{
+  time+=.016;
+  smoothMX+=(mouseX-smoothMX)*.08;smoothMY+=(mouseY-smoothMY)*.08;
+
+  // --- CANVAS DRAW ---
+  ctx.drawImage(baseImg,0,0);
+
+  // Twinkling stars
+  for(var ti=0;ti<twinkleStars.length;ti++){
+    var ts=twinkleStars[ti];
+    var tw=(.5+.5*Math.sin(time*ts.spd+ts.ph));// 0..1
+    tw=tw*tw;// sharper twinkle
+    if(tw<.15)continue;
+    var tsx=ts.x*W,tsy=ts.y*H;
+    ctx.fillStyle='hsla('+ts.h+',60%,85%,'+(tw*.7)+')';
+    ctx.beginPath();ctx.arc(tsx,tsy,ts.r*tw,0,Math.PI*2);ctx.fill();
+    if(tw>.6){
+      // Cross-shaped sparkle
+      ctx.strokeStyle='hsla('+ts.h+',50%,90%,'+(tw*.25)+')';
+      ctx.lineWidth=.5;
+      var sLen=ts.r*3*tw;
+      ctx.beginPath();ctx.moveTo(tsx-sLen,tsy);ctx.lineTo(tsx+sLen,tsy);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(tsx,tsy-sLen);ctx.lineTo(tsx,tsy+sLen);ctx.stroke();
+    }
+  }
+
+  // Drifting mist — adds mysterious depth
+  ctx.globalCompositeOperation='screen';
+  for(var mi=0;mi<mistPatches.length;mi++){
+    var mp=mistPatches[mi];mp.ph+=mp.spd;
+    var mx3_m=mp.x*W+Math.sin(mp.ph)*W*.06;
+    var my3_m=mp.y*H+Math.cos(mp.ph*.7)*H*.04;
+    var pulse=1+Math.sin(mp.ph*1.3)*.15;
+    ctx.save();ctx.translate(mx3_m,my3_m);
+    ctx.scale(1,(mp.ry*pulse)/(mp.rx*pulse));
+    var mGrad=ctx.createRadialGradient(0,0,0,0,0,mp.rx*W*pulse);
+    mGrad.addColorStop(0,'rgba('+mp.r+','+mp.g+','+mp.b+','+(mp.a*pulse)+')');
+    mGrad.addColorStop(.4,'rgba('+mp.r+','+mp.g+','+mp.b+','+(mp.a*.5)+')');
+    mGrad.addColorStop(1,'rgba('+mp.r+','+mp.g+','+mp.b+',0)');
+    ctx.fillStyle=mGrad;
+    var mR=mp.rx*W*pulse;ctx.fillRect(-mR,-mR,mR*2,mR*2);
+    ctx.restore();
+  }
+  ctx.globalCompositeOperation='source-over';
+
+  // Animated wisps
+  for(var i=0;i<clouds.length;i++){
+    var cl=clouds[i];cl.ph+=cl.spd;cl.phY+=cl.spdY;
+    var ox=Math.sin(cl.ph)*cl.dft*W,oy=Math.cos(cl.phY)*cl.dft*H*.5;
+    var mx2=(smoothMX-W/2)*cl.par,my2=(smoothMY-H/2)*cl.par;
+    var px=cl.baseX+ox+mx2,py=cl.baseY+oy+my2;
+    var pl=1+Math.sin(cl.ph*1.5)*.08;
+    ctx.save();ctx.translate(px,py);ctx.scale(1,cl.ry*pl/(cl.rx*pl));
+    var gd=ctx.createRadialGradient(0,0,cl.rx*pl*.05,0,0,cl.rx*pl);
+    gd.addColorStop(0,'rgba('+cl.r+','+cl.g+','+cl.b+','+cl.a+')');
+    gd.addColorStop(.25,'rgba('+cl.r+','+cl.g+','+cl.b+','+(cl.a*.6)+')');
+    gd.addColorStop(.55,'rgba('+cl.r+','+cl.g+','+cl.b+','+(cl.a*.18)+')');
+    gd.addColorStop(1,'rgba('+cl.r+','+cl.g+','+cl.b+',0)');
+    ctx.fillStyle=gd;var rr=cl.rx*pl;ctx.fillRect(-rr,-rr,rr*2,rr*2);ctx.restore();
+  }
+
+  // Wanderer
+  if(performance.now()>wanderer.nt)pickT();
+  wanderer.vx+=(wanderer.tx-wanderer.x)*.001;wanderer.vy+=(wanderer.ty-wanderer.y)*.001;
+  wanderer.vx*=.988;wanderer.vy*=.988;
+  wanderer.x+=wanderer.vx;wanderer.y+=wanderer.vy;
+  wanderer.hue=(wanderer.hue+.19)%360;
+  wanderer.trail.push({x:wanderer.x,y:wanderer.y,hue:wanderer.hue,age:0});
+  for(var j=0;j<wanderer.trail.length;j++)wanderer.trail[j].age++;
+  while(wanderer.trail.length>TRAIL_MAX)wanderer.trail.shift();
+  var tr=wanderer.trail;
+  if(tr.length>2){
+    ctx.globalCompositeOperation='screen';
+    for(var k=1;k<tr.length;k++){
+      var p0=tr[k-1],p1=tr[k];
+      var fd=Math.max(0,1-p1.age/TRAIL_MAX);if(fd<=0)continue;
+      var hr2=k/tr.length,w=(6+hr2*55)*fd;
+      var dx=p1.x-p0.x,dy=p1.y-p0.y,ln=Math.sqrt(dx*dx+dy*dy)||1;
+      var nx=-dy/ln,ny=dx/ln,wb=Math.sin(k*.3+time*2)*w*.4;
+      ctx.strokeStyle='hsla('+p1.hue+',85%,65%,'+(fd*.45)+')';
+      ctx.lineWidth=w*.3;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(p0.x,p0.y);ctx.lineTo(p1.x,p1.y);ctx.stroke();
+      ctx.strokeStyle='hsla('+p1.hue+',75%,50%,'+(fd*.12)+')';
+      ctx.lineWidth=w;
+      ctx.beginPath();ctx.moveTo(p0.x+nx*wb,p0.y+ny*wb);ctx.lineTo(p1.x+nx*wb,p1.y+ny*wb);ctx.stroke();
+    }
+    var hd=tr[tr.length-1],hr3=80+Math.sin(time*2)*20;
+    var hg=ctx.createRadialGradient(hd.x,hd.y,0,hd.x,hd.y,hr3);
+    hg.addColorStop(0,'hsla('+hd.hue+',90%,80%,.25)');hg.addColorStop(.3,'hsla('+hd.hue+',80%,60%,.10)');
+    hg.addColorStop(1,'hsla('+hd.hue+',70%,40%,0)');
+    ctx.fillStyle=hg;ctx.beginPath();ctx.arc(hd.x,hd.y,hr3,0,Math.PI*2);ctx.fill();
+    for(var sp=0;sp<14;sp++){
+      var sIdx=Math.floor(tr.length*.2+sp*tr.length*.055);
+      if(sIdx>=tr.length)continue;
+      var spt=tr[sIdx],sfd=Math.max(0,1-spt.age/TRAIL_MAX);
+      var sAngle=time*3+sp*1.8,sDist=20+Math.sin(time*2+sp)*15;
+      var spx=spt.x+Math.cos(sAngle)*sDist,spy=spt.y+Math.sin(sAngle)*sDist;
+      var ssz=1+Math.sin(time*4+sp*2)*0.8;
+      ctx.fillStyle='hsla('+((spt.hue+40)%360)+',90%,80%,'+(sfd*.6)+')';
+      ctx.beginPath();ctx.arc(spx,spy,ssz,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='hsla('+((spt.hue+40)%360)+',80%,60%,'+(sfd*.15)+')';
+      ctx.beginPath();ctx.arc(spx,spy,ssz*4,0,Math.PI*2);ctx.fill();
+    }
+    ctx.globalCompositeOperation='source-over';
+  }
+
+  // Click bursts
+  for(var bi=clickBursts.length-1;bi>=0;bi--){
+    var bst=clickBursts[bi];bst.age++;
+    var alive=false;
+    ctx.globalCompositeOperation='screen';
+    for(var pi=0;pi<bst.pts.length;pi++){
+      var p=bst.pts[pi];if(p.life<=0)continue;
+      alive=true;p.life--;p.x+=p.vx;p.y+=p.vy;p.vx*=.965;p.vy*=.965;
+      var fd2=p.life/p.max;
+      ctx.fillStyle='hsla('+p.hue+',80%,60%,'+(fd2*.35)+')';
+      ctx.beginPath();ctx.arc(p.x,p.y,p.sz*2.5,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='hsla('+p.hue+',90%,80%,'+(fd2*.8)+')';
+      ctx.beginPath();ctx.arc(p.x,p.y,p.sz*fd2,0,Math.PI*2);ctx.fill();
+    }
+    if(bst.age<35){
+      var rr2=bst.age*6,ra=Math.max(0,(1-bst.age/35)*.18);
+      var rg=ctx.createRadialGradient(bst.cx,bst.cy,rr2*.6,bst.cx,bst.cy,rr2);
+      rg.addColorStop(0,'hsla('+bst.hue+',50%,40%,0)');
+      rg.addColorStop(.5,'hsla('+bst.hue+',70%,60%,'+ra+')');
+      rg.addColorStop(1,'hsla('+bst.hue+',50%,40%,0)');
+      ctx.fillStyle=rg;ctx.beginPath();ctx.arc(bst.cx,bst.cy,rr2,0,Math.PI*2);ctx.fill();
+    }
+    ctx.globalCompositeOperation='source-over';
+    if(!alive&&bst.age>35)clickBursts.splice(bi,1);
+  }
+
+  // Animated mysterious vignette — color-shifting edges
+  var vigHue=(time*8)%360;
+  var vigR=W*.75;
+  ctx.save();
+  var vigG2=ctx.createRadialGradient(W/2,H/2,vigR*.5,W/2,H/2,vigR);
+  vigG2.addColorStop(0,'rgba(0,0,0,0)');
+  vigG2.addColorStop(.7,'rgba(0,0,0,0)');
+  vigG2.addColorStop(1,'hsla('+vigHue+',40%,8%,.18)');
+  ctx.fillStyle=vigG2;ctx.fillRect(0,0,W,H);
+  ctx.restore();
+
+  // Mouse glow
+  var mg=ctx.createRadialGradient(smoothMX,smoothMY,0,smoothMX,smoothMY,120);
+  mg.addColorStop(0,'rgba(180,150,255,.08)');mg.addColorStop(.5,'rgba(130,100,220,.03)');mg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=mg;ctx.beginPath();ctx.arc(smoothMX,smoothMY,120,0,Math.PI*2);ctx.fill();
+
+  // Logo cursor
+  logoC.style.left=mouseX+'px';logoC.style.top=mouseY+'px';
+  drawLogo();
+
+  // --- PRETEXT REFLOW: text reflows around obstacles every frame ---
+  if(prepTitle)reflowText();
+
+  // --- KEYWORD Z-PUSH/BLUR ---
+  if(kwEls.length)updateKeywordEffects();
+
+  }catch(e){console.error('mainLoop error:',e);}
+  requestAnimationFrame(mainLoop);
+}
+requestAnimationFrame(mainLoop);
+
+// ============================================================
+// INIT: wait for fonts, then prepare text and start reflow
+// ============================================================
+document.fonts.ready.then(function(){
+  initPrepare();
+  initKeywords();
+  initParticles();
+});
+
+// MOUSE
+document.addEventListener('mousemove',function(e){
+  mouseX=e.clientX;mouseY=e.clientY;
+});
+document.addEventListener('click',function(e){spawnBurst(e.clientX,e.clientY)});
+window.addEventListener('resize',function(){
+  resize();paintBase();initClouds();
+  // Clear pools on resize
+  for(var i=0;i<bodyPool.length;i++)if(bodyPool[i].parentNode)bodyPool[i].parentNode.removeChild(bodyPool[i]);
+  for(var i=0;i<titlePool.length;i++)if(titlePool[i].parentNode)titlePool[i].parentNode.removeChild(titlePool[i]);
+  for(var i=0;i<subPool.length;i++)if(subPool[i].parentNode)subPool[i].parentNode.removeChild(subPool[i]);
+  bodyPool=[];titlePool=[];subPool=[];
+  staticTitleDone=false;
+  document.fonts.ready.then(function(){initPrepare();initKeywords();});
+});
+</script>
+</body>
+</html>
